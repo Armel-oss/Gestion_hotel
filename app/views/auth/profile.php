@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="/css/auth.css">
 </head>
 <body>
+    <?php include __DIR__ . '/../partials/header.php'; ?>
     <main class="auth-card">
         <h1>Mon profil</h1>
 
@@ -26,5 +27,6 @@
             <?= htmlspecialchars($user['cree_le'], ENT_QUOTES, 'UTF-8') ?>
         </p>
     </main>
+    <?php include __DIR__ . '/../partials/footer.php'; ?>
 </body>
 </html>

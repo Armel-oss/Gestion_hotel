@@ -72,22 +72,50 @@ class AuthController
     public function login(): void
     {
         $data = \Flight::request()->data->getData();
-        $email = $data['email'] ?? null;
-        $motDePasse = $data['mot_de_passe'] ?? null;
+        $emailInput = $data['email'] ?? '';
+        $passwordInput = $data['mot_de_passe'] ?? '';
 
-        if (!is_string($email) || !is_string($motDePasse)) {
-            $this->app->json(['erreur' => 'Identifiants invalides.'], 400);
+        $email = is_string($emailInput)
+            ? strtolower(trim($emailInput))
+            : '';
+        $motDePasse = is_string($passwordInput) ? $passwordInput : '';
+        $errors = [];
+
+        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors['email'] = 'Veuillez saisir une adresse e-mail valide.';
+        }
+
+        if ($motDePasse === '') {
+            $errors['mot_de_passe'] = 'Veuillez saisir votre mot de passe.';
+        }
+
+        if ($errors !== []) {
+            $this->app->render('auth/login', [
+                'email' => $email,
+                'errors' => $errors,
+            ]);
             return;
         }
-        $email = strtolower(trim($email));
+
         $user = $this->users->findByEmail($email);
 
-        // Même message pour un e-mail inconnu ou un mot de passe incorrect.
-        if (
-            $user === null ||
-            !password_verify($motDePasse, $user['mot_de_passe_hash'])
-        ) {
-            $this->app->json(['erreur' => 'Identifiants invalides.'], 401);
+        if ($user === null) {
+            $this->app->render('auth/login', [
+                'email' => $email,
+                'errors' => [
+                    'email' => 'Aucun compte ne correspond à cette adresse e-mail.',
+                ],
+            ]);
+            return;
+        }
+
+        if (!password_verify($motDePasse, $user['mot_de_passe_hash'])) {
+            $this->app->render('auth/login', [
+                'email' => $email,
+                'errors' => [
+                    'mot_de_passe' => 'Mot de passe incorrect.',
+                ],
+            ]);
             return;
         }
         $this->startSession();
@@ -129,16 +157,32 @@ class AuthController
     }
     public function showRegister(): void
     {
+        $this->startSession();
         $this->app->render('auth/register');
     }
     public function showLogin(): void
     {
+        $this->startSession();
         $this->app->render('auth/login');
     }
     public function logout(): void
     {
         $this->startSession();
-        session_unset();
+
+        $_SESSION = [];
+
+        if (ini_get('session.use_cookies')) {
+            $params = session_get_cookie_params();
+            setcookie(session_name(), '', [
+                'expires' => time() - 42000,
+                'path' => $params['path'],
+                'domain' => $params['domain'],
+                'secure' => $params['secure'],
+                'httponly' => $params['httponly'],
+                'samesite' => $params['samesite'] ?? 'Lax',
+            ]);
+        }
+
         session_destroy();
         $this->app->redirect('/auth/connexion');
     }

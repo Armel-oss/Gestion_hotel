@@ -8,6 +8,7 @@
     <script src="/js/auth-password.js" defer nonce="<?= htmlspecialchars((string) \Flight::get('csp_nonce'), ENT_QUOTES, 'UTF-8') ?>"></script>
 </head>
 <body>
+    <?php include __DIR__ . '/../partials/header.php'; ?>
     <main class="auth-card">
         <h1>Créer un compte</h1>
         <p class="auth-subtitle">Rejoignez notre espace hôtelier.</p>
@@ -66,5 +67,6 @@
 
         <p class="auth-footer">Déjà un compte ? <a href="/auth/connexion">Se connecter</a></p>
     </main>
+    <?php include __DIR__ . '/../partials/footer.php'; ?>
 </body>
 </html>

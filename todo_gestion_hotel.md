@@ -51,7 +51,7 @@ Projet à 2 personnes, construit autour des **10 besoins fondamentaux d'une appl
 - [x] Pages protégées (redirection si non connecté ou rôle insuffisant)
 - [x] Routes d'API protégées (middleware d'authentification et de rôle)
 - [ ] Droits par action (créer, modifier, supprimer, consulter)
-- [ ] Propriété des données (un client ne voit que ses propres réservations)
+- [x] Propriété des données (un client ne voit que ses propres réservations)
 
 **Pièges à vérifier**
 - [x] Le contrôle n'est pas fait uniquement côté interface

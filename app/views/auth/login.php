@@ -1,3 +1,9 @@
+<?php
+$emailValue = isset($email) && is_string($email) ? $email : '';
+$errors = isset($errors) && is_array($errors) ? $errors : [];
+$emailError = $errors['email'] ?? null;
+$passwordError = $errors['mot_de_passe'] ?? null;
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -8,21 +14,30 @@
     <script src="/js/auth-password.js" defer nonce="<?= htmlspecialchars((string) \Flight::get('csp_nonce'), ENT_QUOTES, 'UTF-8') ?>"></script>
 </head>
 <body>
+    <?php include __DIR__ . '/../partials/header.php'; ?>
     <main class="auth-card">
         <h1>Connexion</h1>
         <p class="auth-subtitle">Connectez-vous à votre compte.</p>
 
-        <form class="auth-form" action="/auth/connexion" method="post">
+        <form id="login-form" class="auth-form"  action="/auth/connexion" method="post">
             <div class="form-field">
                 <label for="email">Adresse e-mail</label>
                 <input
                     type="email"
                     id="email"
                     name="email"
+                    value="<?= htmlspecialchars($emailValue, ENT_QUOTES, 'UTF-8') ?>"
                     placeholder="vous@exemple.com"
                     autocomplete="email"
+                    aria-invalid="<?= $emailError ? 'true' : 'false' ?>"
+                    <?php if ($emailError): ?>aria-describedby="email-error"<?php endif; ?>
                     required
                 >
+                <?php if ($emailError): ?>
+                    <small class="field-error" id="email-error" role="alert">
+                        <?= htmlspecialchars($emailError, ENT_QUOTES, 'UTF-8') ?>
+                    </small>
+                <?php endif; ?>
             </div>
 
             <div class="form-field">
@@ -34,6 +49,8 @@
                         name="mot_de_passe"
                         autocomplete="current-password"
                         data-password-input
+                        aria-invalid="<?= $passwordError ? 'true' : 'false' ?>"
+                        <?php if ($passwordError): ?>aria-describedby="password-error"<?php endif; ?>
                         required
                     >
                     <button class="password-toggle" type="button" data-password-toggle="mot_de_passe" aria-label="Afficher le mot de passe" aria-pressed="false" title="Afficher le mot de passe">
@@ -46,12 +63,22 @@
                         </svg>
                     </button>
                 </div>
+                <?php if ($passwordError): ?>
+                    <small class="field-error" id="password-error" role="alert">
+                        <?= htmlspecialchars($passwordError, ENT_QUOTES, 'UTF-8') ?>
+                    </small>
+                <?php endif; ?>
             </div>
 
-            <button class="auth-submit" type="submit">Se connecter</button>
+            <button class="auth-submit" id="login-submit" type="submit">
+                <span id="login-submit-label">Se connecter</span>
+                <span class="loading-spinner" id="login-spinner" aria-hidden="true" hidden></span>
+            </button>
+            <span class="visually-hidden" id="login-status" aria-live="polite"></span>
         </form>
 
         <p class="auth-footer">Pas encore de compte ? <a href="/auth/inscription">Créer un compte</a></p>
     </main>
+    <?php include __DIR__ . '/../partials/footer.php'; ?>
 </body>
 </html>

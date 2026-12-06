@@ -20,11 +20,11 @@ $router->group('/auth', function (Router $router) {
 
     $router->get('/connexion', [AuthController::class, 'showLogin']);
     $router->post('/connexion', [AuthController::class, 'login']);
-
-	$router->get('/deconnexion', [AuthController::class, 'logout']);
-	$router->get('/profil', [AuthController::class, 'showProfile']);
+	$router->post('/deconnexion', [AuthController::class, 'logout']);
 });
 
+// Profil commun à tous les rôles ; le contrôleur vérifie la session.
+$router->get('/profil', [AuthController::class, 'showProfile']);
 
 
 // Route pour les clients

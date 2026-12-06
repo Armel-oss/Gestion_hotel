@@ -72,3 +72,9 @@ VALUES
 (15, 3, '2026-09-02', '2026-09-06', 'terminee'),
 (17, 1, '2026-09-15', '2026-09-18', 'terminee'),
 (19, 2, '2026-10-01', '2026-10-05', 'terminee');
+
+
+ALTER TABLE chambres ADD COLUMN supprime_le TEXT DEFAULT NULL;
+ALTER TABLE clients ADD COLUMN supprime_le TEXT DEFAULT NULL;
+
+ALTER TABLE reservations ADD COLUMN supprime_le TEXT DEFAULT NULL;

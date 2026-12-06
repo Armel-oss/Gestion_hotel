@@ -6,13 +6,15 @@ use Flight;
 
 class ChambreModel
 {
-    // Récupérer les chambres selon les filtres
+    // Récupérer les chambres actives selon les filtres
     public static function obtenirToutes($filtres)
     {
         $db = Flight::db();
 
         $conditions = [];
         $parametres = [];
+
+        $conditions[] = "chambres.supprime_le IS NULL";
 
         // Recherche par numéro
         if ($filtres['recherche'] !== '') {
@@ -32,12 +34,7 @@ class ChambreModel
             $parametres[':statut'] = $filtres['statut'];
         }
 
-        // Construction de la condition WHERE
-        $where = '';
-
-        if (!empty($conditions)) {
-            $where = ' WHERE ' . implode(' AND ', $conditions);
-        }
+        $where = ' WHERE ' . implode(' AND ', $conditions);
 
         // Compter les résultats
         $sqlTotal = "
@@ -51,7 +48,7 @@ class ChambreModel
         $resultatTotal = $db->fetchAll($sqlTotal, $parametres);
         $total = (int) $resultatTotal[0]['total'];
 
-        // Sécuriser le tri avec une liste autorisée
+        // Tri
         $colonnesTri = [
             'numero' => 'chambres.numero',
             'prix' => 'chambres.prix',
@@ -72,7 +69,13 @@ class ChambreModel
 
         // Pagination
         $limite = 5;
-        $page = max(1, $filtres['page']);
+        $page = max(1, (int) $filtres['page']);
+        $pages = max(1, (int) ceil($total / $limite));
+
+        if ($page > $pages) {
+            $page = $pages;
+        }
+
         $decalage = ($page - 1) * $limite;
 
         // Récupérer les chambres
@@ -97,12 +100,12 @@ class ChambreModel
         return [
             'chambres' => $chambres,
             'total' => $total,
-            'pages' => max(1, (int) ceil($total / $limite)),
+            'pages' => $pages,
             'pageActuelle' => $page
         ];
     }
 
-    // Récupérer les types pour le filtre
+    // Récupérer les types de chambre
     public static function obtenirTypes()
     {
         $db = Flight::db();
@@ -113,24 +116,26 @@ class ChambreModel
             ORDER BY libelle ASC
         ");
     }
-    // Récupérer une chambre avec son type
+
+    // Récupérer une chambre active par son identifiant
     public static function obtenirParId($id)
     {
         $db = Flight::db();
 
         $sql = "
-        SELECT
-            chambres.id,
-            chambres.numero,
-            chambres.prix,
-            chambres.statut,
-            types_chambre.libelle AS type_chambre,
-            types_chambre.capacite
-        FROM chambres
-        INNER JOIN types_chambre
-            ON chambres.type_id = types_chambre.id
-        WHERE chambres.id = :id
-    ";
+            SELECT
+                chambres.id,
+                chambres.numero,
+                chambres.prix,
+                chambres.statut,
+                types_chambre.libelle AS type_chambre,
+                types_chambre.capacite
+            FROM chambres
+            INNER JOIN types_chambre
+                ON chambres.type_id = types_chambre.id
+            WHERE chambres.id = :id
+            AND chambres.supprime_le IS NULL
+        ";
 
         $resultats = $db->fetchAll($sql, [':id' => $id]);
 
@@ -141,38 +146,41 @@ class ChambreModel
         return $resultats[0];
     }
 
-    // Récupérer les réservations d'une chambre
+    // Récupérer les réservations actives d'une chambre
     public static function obtenirReservations($id)
     {
         $db = Flight::db();
 
         $sql = "
-        SELECT
-            reservations.id,
-            reservations.date_arrivee,
-            reservations.date_depart,
-            reservations.statut,
-            clients.nom AS nom_client
-        FROM reservations
-        INNER JOIN clients
-            ON reservations.client_id = clients.id
-        WHERE reservations.chambre_id = :id
-        ORDER BY reservations.date_arrivee DESC
-    ";
+            SELECT
+                reservations.id,
+                reservations.date_arrivee,
+                reservations.date_depart,
+                reservations.statut,
+                clients.nom AS nom_client
+            FROM reservations
+            INNER JOIN clients
+                ON reservations.client_id = clients.id
+            WHERE reservations.chambre_id = :id
+            AND reservations.supprime_le IS NULL
+            AND clients.supprime_le IS NULL
+            ORDER BY reservations.date_arrivee DESC
+        ";
 
         return $db->fetchAll($sql, [':id' => $id]);
     }
-    // Ajouter une nouvelle chambre
+
+    // Ajouter une chambre
     public static function ajouter($donnees)
     {
         $db = Flight::db();
 
         $sql = "
-        INSERT INTO chambres (numero, type_id, prix, statut)
-        VALUES (:numero, :type_id, :prix, :statut)
-    ";
+            INSERT INTO chambres (numero, type_id, prix, statut)
+            VALUES (:numero, :type_id, :prix, :statut)
+        ";
 
-        $db->runQuery($sql, [
+        return $db->runQuery($sql, [
             ':numero' => $donnees['numero'],
             ':type_id' => $donnees['type_id'],
             ':prix' => $donnees['prix'],
@@ -180,22 +188,23 @@ class ChambreModel
         ]);
     }
 
-    // Modifier une chambre existante
+    // Modifier une chambre active
     public static function modifier($id, $donnees)
     {
         $db = Flight::db();
 
         $sql = "
-        UPDATE chambres
-        SET
-            numero = :numero,
-            type_id = :type_id,
-            prix = :prix,
-            statut = :statut
-        WHERE id = :id
-    ";
+            UPDATE chambres
+            SET
+                numero = :numero,
+                type_id = :type_id,
+                prix = :prix,
+                statut = :statut
+            WHERE id = :id
+            AND supprime_le IS NULL
+        ";
 
-        $db->runQuery($sql, [
+        return $db->runQuery($sql, [
             ':numero' => $donnees['numero'],
             ':type_id' => $donnees['type_id'],
             ':prix' => $donnees['prix'],
@@ -204,4 +213,20 @@ class ChambreModel
         ]);
     }
 
+    // Suppression logique
+    public static function supprimer($id)
+    {
+        $db = Flight::db();
+
+        $sql = "
+            UPDATE chambres
+            SET supprime_le = CURRENT_TIMESTAMP
+            WHERE id = :id
+            AND supprime_le IS NULL
+        ";
+
+        return $db->runQuery($sql, [
+            ':id' => $id
+        ]);
+    }
 }

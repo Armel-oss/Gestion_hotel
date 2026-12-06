@@ -217,3 +217,4 @@ Projet à 2 personnes, construit autour des **10 besoins fondamentaux d'une appl
 - [ ] Tester avec les 3 rôles (admin, réceptionniste, client)
 - [ ] Tester les cas vides, les erreurs et les identifiants inexistants
 - [ ] Vérifier la cohérence des chiffres entre tableau de bord et listes
+sqlite3 app/database/hotel.sqlite < base.sql

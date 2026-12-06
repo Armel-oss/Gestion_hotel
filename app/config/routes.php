@@ -4,6 +4,9 @@ use app\controllers\ApiExampleController;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
+use app\controllers\ChambreController;
+use app\controllers\ClientController;
+use app\controllers\ReservationController;
 
 /** 
  * @var Router $router 
@@ -26,13 +29,10 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/users/@id:[0-9]', [ApiExampleController::class, 'getUser']);
 		$router->post('/users/@id:[0-9]', [ApiExampleController::class, 'updateUser']);
 	});
-	$router->get('/test-db', function () {
-		$db = Flight::db();
 
-		$resultat = $db->query('SELECT sqlite_version() AS version')->fetch();
+	$router->get('/chambres', [ChambreController::class, 'liste']);
+	$router->get('/clients', [ClientController::class, 'liste']);
+	$router->get('/reservations', [ReservationController::class, 'liste']);
 
-		echo 'Connexion SQLite réussie !<br>';
-		echo 'Version SQLite : ' . $resultat['version'];
-	});
 
 }, [SecurityHeadersMiddleware::class]);

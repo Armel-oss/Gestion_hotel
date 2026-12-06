@@ -20,10 +20,19 @@ $router->group('/auth', function (Router $router) {
 
     $router->get('/connexion', [AuthController::class, 'showLogin']);
     $router->post('/connexion', [AuthController::class, 'login']);
+
+	$router->get('/deconnexion', [AuthController::class, 'logout']);
+	$router->get('/profil', [AuthController::class, 'showProfile']);
 });
 
 
+
 // Route pour les clients
+$router->group('/client', function (Router $router) {
+	$router->get('/dashboard', function () {
+
+	});
+});
 
 
 // Route pour les admins

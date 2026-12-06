@@ -36,6 +36,12 @@ class User {
         return $user ?: null;
         
     }
+    public function findById(int $id): ?array {
+        $statement = $this->db->prepare('SELECT utilisateurs.id,utilisateurs.nom,utilisateurs.email,utilisateurs.cree_le,utilisateurs.mot_de_passe_hash,roles.nom AS role FROM utilisateurs INNER JOIN roles ON utilisateurs.role_id = roles.id WHERE utilisateurs.id = :id LIMIT 1');
+        $statement->execute([':id' => $id]);
+        $user = $statement->fetch(PDO::FETCH_ASSOC);
+        return $user ?: null;
+    }
 
 }
 

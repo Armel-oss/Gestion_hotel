@@ -79,7 +79,7 @@ Projet à 2 personnes, construit autour des **10 besoins fondamentaux d'une appl
 ## Besoin 9 — Profil et paramètres
 
 **Éléments à réaliser**
-- [ ] Page des informations personnelles (nom, e-mail, téléphone)
+- [x] Page des informations personnelles (nom, e-mail, téléphone)
 - [ ] Changement de mot de passe
 - [ ] Préférences
 - [ ] Choix de la langue

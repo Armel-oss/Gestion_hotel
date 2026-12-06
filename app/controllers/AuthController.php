@@ -110,6 +110,7 @@ class AuthController
                 $this->app->json(['erreur' => 'Rôle utilisateur inconnu.'], 500);
                 return;
         }
+        $this->app->redirect($destination);
     }
 
     private function startSession(): void
@@ -133,5 +134,29 @@ class AuthController
     public function showLogin(): void
     {
         $this->app->render('auth/login');
+    }
+    public function logout(): void
+    {
+        $this->startSession();
+        session_unset();
+        session_destroy();
+        $this->app->redirect('/auth/connexion');
+    }
+
+    public function showProfile():void {
+        $this->startSession();
+        $sessionUser = $_SESSION['utilisateur'] ?? null;
+
+        if(!is_array($sessionUser) || !isset($sessionUser['id'])) {
+            $this->app->redirect('/auth/connexion');
+            return;
+        }
+        
+        $user = $this->users->findById((int)$sessionUser['id']);
+        if($user === null) {
+            $this->app->redirect('/auth/connexion');
+            return;
+        }
+        $this->app->render('auth/profile', ['user' => $user]);
     }
 }

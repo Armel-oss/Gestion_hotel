@@ -16,8 +16,8 @@ Projet à 2 personnes, construit autour des **10 besoins fondamentaux d'une appl
 
 ## Étape 0 — À faire ensemble (avant de se séparer)
 
-- [ ] Choisir la technologie (front, back, base de données)
-- [ ] Créer le dépôt Git et définir les branches (une branche par besoin)
+- [X] Choisir la technologie (front, back, base de données)
+- [X] Créer le dépôt Git et définir les branches (une branche par besoin)
 - [ ] Définir le modèle de données (utilisateur, chambre, client, réservation, paiement)
 - [ ] Définir la liste des rôles et des droits (tableau rôle × action)
 - [ ] Définir le format des routes d'API et des réponses d'erreur

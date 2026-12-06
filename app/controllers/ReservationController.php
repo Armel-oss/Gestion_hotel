@@ -82,7 +82,7 @@ class ReservationController
         }
 
         $donnees = $this->recupererDonnees();
-        $erreurs = $this->validerDonnees($donnees);
+        $erreurs = $this->validerDonnees($donnees, (int) $id);
 
         if (!empty($erreurs)) {
             Flight::render('reservations/formulaire', [
@@ -154,7 +154,7 @@ class ReservationController
     }
 
     // Valider les données
-    private function validerDonnees($donnees)
+    private function validerDonnees($donnees, $reservationId = null)
     {
         $erreurs = [];
 
@@ -225,7 +225,30 @@ class ReservationController
         if (!in_array($donnees['statut'], $statutsAutorises, true)) {
             $erreurs[] = "Veuillez choisir un statut valide.";
         }
+        // Vérifier la disponibilité de la chambre
+        if (
+            $chambreExiste
+            && $donnees['date_arrivee'] !== ''
+            && $donnees['date_depart'] !== ''
+            && isset($arrivee, $depart)
+            && $arrivee !== false
+            && $depart !== false
+            && $depart > $arrivee
+            && $donnees['statut'] === 'confirmee'
+        ) {
+            $disponible = ReservationModel::chambreDisponible(
+                $donnees['chambre_id'],
+                $donnees['date_arrivee'],
+                $donnees['date_depart'],
+                $reservationId
+            );
 
+            if (!$disponible) {
+                $erreurs[] = "Cette chambre est déjà réservée pendant cette période.";
+            }
+        }
         return $erreurs;
+
     }
+
 }

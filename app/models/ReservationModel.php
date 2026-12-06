@@ -278,5 +278,37 @@ class ReservationModel
             ':id' => $id
         ]);
     }
+    /**
+     * Vérifier si une chambre est disponible pendant une période.
+     */
+    public static function chambreDisponible($chambreId, $dateArrivee, $dateDepart, $reservationId = null)
+    {
+        $db = Flight::db();
+
+        $sql = "
+        SELECT COUNT(*) AS total
+        FROM reservations
+        WHERE chambre_id = :chambre_id
+        AND statut = 'confirmee'
+        AND date_arrivee < :date_depart
+        AND date_depart > :date_arrivee
+    ";
+
+        $parametres = [
+            ':chambre_id' => $chambreId,
+            ':date_arrivee' => $dateArrivee,
+            ':date_depart' => $dateDepart
+        ];
+
+        // En modification, ignorer la réservation actuelle.
+        if ($reservationId !== null) {
+            $sql .= " AND id != :reservation_id";
+            $parametres[':reservation_id'] = $reservationId;
+        }
+
+        $resultat = $db->fetchAll($sql, $parametres);
+
+        return (int) $resultat[0]['total'] === 0;
+    }
 }
 

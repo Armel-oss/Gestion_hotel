@@ -120,6 +120,8 @@
                         </td>
                         <td>
                             <a href="/clients/<?= $client['id'] ?>">Voir détail</a>
+                            <a href="/clients/<?= $client['id'] ?>/modifier/">Modifier</a>
+
                         </td>
                     </tr>
 
@@ -128,12 +130,11 @@
             </tbody>
 
         </table>
+        <a href="clients/ajouter">Ajouter un client</a>
 
     <?php endif; ?>
 
-    <!-- =====================================
-         PAGINATION
-    ====================================== -->
+
 
     <div>
 

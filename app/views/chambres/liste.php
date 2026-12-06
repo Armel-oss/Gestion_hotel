@@ -117,7 +117,9 @@
 
                         <td><?= htmlspecialchars($chambre['statut']) ?></td>
                         <td>
-                            <a href="/chambres/<?= $chambre['id'] ?>">Voir détail</a>
+                            <a href="/chambres/<?= $chambre['id'] ?>">Détail</a>
+
+                            <a href="/chambres/<?= $chambre['id'] ?>/modifier">Modifier</a>
                         </td>
                     </tr>
 
@@ -126,6 +128,8 @@
             </tbody>
 
         </table>
+
+        <a href="/chambres/ajouter">Ajouter une chambre</a>
 
     <?php endif; ?>
 

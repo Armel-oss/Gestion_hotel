@@ -145,6 +145,7 @@
                         </td>
                         <td>
                             <a href="/reservations/<?= $reservation['id'] ?>">Voir détail</a>
+                            <a href="/reservations/<?= $reservation['id'] ?>/modifier">Modifier</a>
                         </td>
                     </tr>
 
@@ -153,6 +154,7 @@
             </tbody>
 
         </table>
+        <a href="/reservations/ajouter">Ajouter une réservation</a>
 
     <?php endif; ?>
 

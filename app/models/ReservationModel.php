@@ -198,4 +198,85 @@ class ReservationModel
 
         return $db->fetchAll($sql, [':id' => $id]);
     }
+
+    // Récupérer les clients pour le formulaire
+    public static function obtenirClients()
+    {
+        $db = Flight::db();
+
+        return $db->fetchAll("
+        SELECT id, nom
+        FROM clients
+        ORDER BY nom ASC
+    ");
+    }
+
+    // Récupérer les chambres pour le formulaire
+    public static function obtenirChambres()
+    {
+        $db = Flight::db();
+
+        return $db->fetchAll("
+        SELECT id, numero, prix, statut
+        FROM chambres
+        ORDER BY numero ASC
+    ");
+    }
+    // Ajouter une réservation
+    public static function ajouter($donnees)
+    {
+        $db = Flight::db();
+
+        $sql = "
+        INSERT INTO reservations (
+            client_id,
+            chambre_id,
+            date_arrivee,
+            date_depart,
+            statut
+        )
+        VALUES (
+            :client_id,
+            :chambre_id,
+            :date_arrivee,
+            :date_depart,
+            :statut
+        )
+    ";
+
+        $db->runQuery($sql, [
+            ':client_id' => $donnees['client_id'],
+            ':chambre_id' => $donnees['chambre_id'],
+            ':date_arrivee' => $donnees['date_arrivee'],
+            ':date_depart' => $donnees['date_depart'],
+            ':statut' => $donnees['statut']
+        ]);
+    }
+
+    // Modifier une réservation
+    public static function modifier($id, $donnees)
+    {
+        $db = Flight::db();
+
+        $sql = "
+        UPDATE reservations
+        SET
+            client_id = :client_id,
+            chambre_id = :chambre_id,
+            date_arrivee = :date_arrivee,
+            date_depart = :date_depart,
+            statut = :statut
+        WHERE id = :id
+    ";
+
+        $db->runQuery($sql, [
+            ':client_id' => $donnees['client_id'],
+            ':chambre_id' => $donnees['chambre_id'],
+            ':date_arrivee' => $donnees['date_arrivee'],
+            ':date_depart' => $donnees['date_depart'],
+            ':statut' => $donnees['statut'],
+            ':id' => $id
+        ]);
+    }
 }
+

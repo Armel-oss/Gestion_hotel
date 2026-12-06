@@ -31,13 +31,41 @@ $router->group('', function (Router $router) use ($app) {
 	});
 
 	$router->get('/chambres', [ChambreController::class, 'liste']);
-	$router->get('/clients', [ClientController::class, 'liste']);
-	$router->get('/reservations', [ReservationController::class, 'liste']);
+
+	$router->get('/chambres/ajouter', [ChambreController::class, 'formulaireAjout']);
+	$router->post('/chambres/ajouter', [ChambreController::class, 'enregistrer']);
+
+	// Formulaire de modification
+	$router->get('/chambres/@id/modifier', [ChambreController::class, 'formulaireModification']);
+	$router->post('/chambres/@id/modifier', [ChambreController::class, 'modifier']);
+
 	$router->get('/chambres/@id', [ChambreController::class, 'detail']);
+
+
+	$router->get('/clients', [ClientController::class, 'liste']);
+
+
+	$router->get('/clients/ajouter', [ClientController::class, 'formulaireAjout']);
+	$router->post('/clients/ajouter', [ClientController::class, 'enregistrer']);
+
+	$router->get('/clients/@id:[0-9]+/modifier', [ClientController::class, 'formulaireModification']);
+	$router->post('/clients/@id:[0-9]+/modifier', [ClientController::class, 'modifier']);
+
 
 	$router->get('/clients/@id', [ClientController::class, 'detail']);
 
+	$router->get('/reservations', [ReservationController::class, 'liste']);
+
+	$router->get('/reservations/ajouter', [ReservationController::class, 'formulaireAjout']);
+	$router->post('/reservations/ajouter', [ReservationController::class, 'enregistrer']);
+
+	$router->get('/reservations/@id:[0-9]+/modifier', [ReservationController::class, 'formulaireModification']);
+	$router->post('/reservations/@id:[0-9]+/modifier', [ReservationController::class, 'modifier']);
 	$router->get('/reservations/@id', [ReservationController::class, 'detail']);
+
+
+
+
 
 
 }, [SecurityHeadersMiddleware::class]);

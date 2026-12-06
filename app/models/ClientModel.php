@@ -164,4 +164,41 @@ class ClientModel
 
         return $db->fetchAll($sql, [':id' => $id]);
     }
+    // Ajouter un client
+    public static function ajouter($donnees)
+    {
+        $db = Flight::db();
+
+        $sql = "
+        INSERT INTO clients (nom, telephone, email)
+        VALUES (:nom, :telephone, :email)
+    ";
+
+        $db->runQuery($sql, [
+            ':nom' => $donnees['nom'],
+            ':telephone' => $donnees['telephone'],
+            ':email' => $donnees['email']
+        ]);
+    }
+
+    // Modifier un client
+    public static function modifier($id, $donnees)
+    {
+        $db = Flight::db();
+
+        $sql = "
+        UPDATE clients
+        SET nom = :nom,
+            telephone = :telephone,
+            email = :email
+        WHERE id = :id
+    ";
+
+        $db->runQuery($sql, [
+            ':nom' => $donnees['nom'],
+            ':telephone' => $donnees['telephone'],
+            ':email' => $donnees['email'],
+            ':id' => $id
+        ]);
+    }
 }

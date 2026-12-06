@@ -30,31 +30,31 @@ Projet à 2 personnes, construit autour des **10 besoins fondamentaux d'une appl
 ## Besoin 1 — Authentification
 
 **Éléments à réaliser**
-- [ ] Inscription (formulaire, création du compte, hachage du mot de passe)
-- [ ] Connexion (vérification des identifiants, création de la session ou du jeton)
+- [x] Inscription (formulaire, création du compte, hachage du mot de passe)
+- [x] Connexion (vérification des identifiants, création de la session ou du jeton)
 - [ ] Déconnexion (fin de session, jeton invalidé)
 - [ ] Mot de passe oublié (demande, lien par e-mail, nouveau mot de passe)
 - [ ] Session ou jeton JWT (génération, envoi, lecture à chaque requête)
 - [ ] Vérification de l'adresse e-mail (lien de confirmation, compte activé)
 
 **Pièges à vérifier**
-- [ ] Aucun mot de passe en clair en base
+- [x] Aucun mot de passe en clair en base
 - [ ] Le jeton a une date d'expiration
-- [ ] Le message d'erreur de connexion n'est pas trop précis (pas de « e-mail inconnu »)
+- [x] Le message d'erreur de connexion n'est pas trop précis (pas de « e-mail inconnu »)
 - [ ] Nombre de tentatives de connexion limité
 - [ ] Le secret JWT n'est pas écrit dans le code (variable d'environnement)
 
 ## Besoin 2 — Autorisation
 
 **Éléments à réaliser**
-- [ ] Rôles (admin, réceptionniste, client) stockés côté serveur
-- [ ] Pages protégées (redirection si non connecté ou rôle insuffisant)
-- [ ] Routes d'API protégées (middleware d'authentification et de rôle)
+- [x] Rôles (admin, réceptionniste, client) stockés côté serveur
+- [x] Pages protégées (redirection si non connecté ou rôle insuffisant)
+- [x] Routes d'API protégées (middleware d'authentification et de rôle)
 - [ ] Droits par action (créer, modifier, supprimer, consulter)
 - [ ] Propriété des données (un client ne voit que ses propres réservations)
 
 **Pièges à vérifier**
-- [ ] Le contrôle n'est pas fait uniquement côté interface
+- [x] Le contrôle n'est pas fait uniquement côté interface
 - [ ] Le rôle n'est jamais envoyé par le client
 - [ ] Aucune route d'API oubliée (tester chaque route sans droit)
 - [ ] Impossible d'accéder aux données d'autrui en changeant l'id dans l'adresse

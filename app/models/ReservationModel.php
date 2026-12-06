@@ -13,9 +13,7 @@ class ReservationModel
         $conditions = [];
         $parametres = [];
 
-        // =====================================
-        // 1. RECHERCHE
-        // =====================================
+
 
         if ($filtres['recherche'] !== '') {
 
@@ -27,9 +25,7 @@ class ReservationModel
             $parametres[':recherche'] = '%' . $filtres['recherche'] . '%';
         }
 
-        // =====================================
-        // 2. FILTRE PAR STATUT
-        // =====================================
+
 
         $statutsAutorises = [
             'confirmee',
@@ -44,9 +40,7 @@ class ReservationModel
             $parametres[':statut'] = $filtres['statut'];
         }
 
-        // =====================================
-        // 3. CONSTRUCTION DU WHERE
-        // =====================================
+
 
         $where = '';
 
@@ -54,9 +48,7 @@ class ReservationModel
             $where = ' WHERE ' . implode(' AND ', $conditions);
         }
 
-        // =====================================
-        // 4. COMPTER LES RESULTATS
-        // =====================================
+
 
         $sqlTotal = "
             SELECT COUNT(*) AS total
@@ -75,9 +67,6 @@ class ReservationModel
 
         $total = (int) $resultatTotal[0]['total'];
 
-        // =====================================
-        // 5. TRI
-        // =====================================
 
         $colonnesTri = [
             'arrivee' => 'reservations.date_arrivee',
@@ -98,9 +87,7 @@ class ReservationModel
             $ordre = 'ASC';
         }
 
-        // =====================================
-        // 6. PAGINATION
-        // =====================================
+
 
         $limite = 5;
 
@@ -114,9 +101,7 @@ class ReservationModel
 
         $decalage = ($page - 1) * $limite;
 
-        // =====================================
-        // 7. REQUETE PRINCIPALE
-        // =====================================
+
 
         $sql = "
             SELECT
@@ -145,9 +130,6 @@ class ReservationModel
 
         $reservations = $db->fetchAll($sql, $parametres);
 
-        // =====================================
-        // 8. RETOURNER LES RESULTATS
-        // =====================================
 
         return [
             'reservations' => $reservations,
@@ -155,5 +137,65 @@ class ReservationModel
             'pages' => $pages,
             'pageActuelle' => $page
         ];
+    }
+    // Récupérer une réservation avec le client et la chambre
+    public static function obtenirParId($id)
+    {
+        $db = Flight::db();
+
+        $sql = "
+        SELECT
+            reservations.id,
+            reservations.date_arrivee,
+            reservations.date_depart,
+            reservations.statut,
+            clients.id AS client_id,
+            clients.nom AS nom_client,
+            clients.telephone,
+            clients.email,
+            chambres.id AS chambre_id,
+            chambres.numero AS numero_chambre,
+            chambres.prix,
+            types_chambre.libelle AS type_chambre
+        FROM reservations
+
+        INNER JOIN clients
+            ON reservations.client_id = clients.id
+
+        INNER JOIN chambres
+            ON reservations.chambre_id = chambres.id
+
+        INNER JOIN types_chambre
+            ON chambres.type_id = types_chambre.id
+
+        WHERE reservations.id = :id
+    ";
+
+        $resultats = $db->fetchAll($sql, [':id' => $id]);
+
+        if (empty($resultats)) {
+            return null;
+        }
+
+        return $resultats[0];
+    }
+
+    // Récupérer les paiements d'une réservation
+    public static function obtenirPaiements($id)
+    {
+        $db = Flight::db();
+
+        $sql = "
+        SELECT
+            id,
+            montant,
+            date_paiement,
+            mode
+        FROM paiements
+        WHERE reservation_id = :id
+        ORDER BY date_paiement DESC
+    ";
+
+        return $db->fetchAll($sql, [':id' => $id]);
     }
 }

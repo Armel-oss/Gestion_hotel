@@ -13,9 +13,7 @@ class ClientModel
         $conditions = [];
         $parametres = [];
 
-        // =====================================
-        // 1. RECHERCHE
-        // =====================================
+
 
         if ($filtres['recherche'] !== '') {
 
@@ -28,9 +26,7 @@ class ClientModel
             $parametres[':recherche'] = '%' . $filtres['recherche'] . '%';
         }
 
-        // =====================================
-        // 2. FILTRE PAR COORDONNEES
-        // =====================================
+
 
         if ($filtres['coordonnees'] === 'avec') {
 
@@ -48,9 +44,6 @@ class ClientModel
             )";
         }
 
-        // =====================================
-        // 3. CONSTRUCTION DU WHERE
-        // =====================================
 
         $where = '';
 
@@ -58,9 +51,7 @@ class ClientModel
             $where = ' WHERE ' . implode(' AND ', $conditions);
         }
 
-        // =====================================
-        // 4. COMPTER LES RESULTATS
-        // =====================================
+
 
         $sqlTotal = "
             SELECT COUNT(*) AS total
@@ -72,9 +63,7 @@ class ClientModel
 
         $total = (int) $resultatTotal[0]['total'];
 
-        // =====================================
-        // 5. TRI
-        // =====================================
+
 
         $colonnesTri = [
             'nom' => 'clients.nom',
@@ -94,9 +83,7 @@ class ClientModel
             $ordre = 'ASC';
         }
 
-        // =====================================
-        // 6. PAGINATION
-        // =====================================
+
 
         $limite = 5;
 
@@ -110,9 +97,7 @@ class ClientModel
 
         $decalage = ($page - 1) * $limite;
 
-        // =====================================
-        // 7. REQUETE PRINCIPALE
-        // =====================================
+
 
         $sql = "
             SELECT
@@ -128,9 +113,7 @@ class ClientModel
 
         $clients = $db->fetchAll($sql, $parametres);
 
-        // =====================================
-        // 8. RETOURNER LES RESULTATS
-        // =====================================
+
 
         return [
             'clients' => $clients,
@@ -138,5 +121,47 @@ class ClientModel
             'pages' => $pages,
             'pageActuelle' => $page
         ];
+    }
+    // Récupérer un client par son identifiant
+    public static function obtenirParId($id)
+    {
+        $db = Flight::db();
+
+        $sql = "
+        SELECT id, nom, telephone, email
+        FROM clients
+        WHERE id = :id
+    ";
+
+        $resultats = $db->fetchAll($sql, [':id' => $id]);
+
+        if (empty($resultats)) {
+            return null;
+        }
+
+        return $resultats[0];
+    }
+
+    // Récupérer les réservations d'un client
+    public static function obtenirReservations($id)
+    {
+        $db = Flight::db();
+
+        $sql = "
+        SELECT
+            reservations.id,
+            reservations.date_arrivee,
+            reservations.date_depart,
+            reservations.statut,
+            chambres.numero AS numero_chambre,
+            chambres.prix
+        FROM reservations
+        INNER JOIN chambres
+            ON reservations.chambre_id = chambres.id
+        WHERE reservations.client_id = :id
+        ORDER BY reservations.date_arrivee DESC
+    ";
+
+        return $db->fetchAll($sql, [':id' => $id]);
     }
 }

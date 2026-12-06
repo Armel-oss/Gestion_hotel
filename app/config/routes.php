@@ -33,6 +33,11 @@ $router->group('', function (Router $router) use ($app) {
 	$router->get('/chambres', [ChambreController::class, 'liste']);
 	$router->get('/clients', [ClientController::class, 'liste']);
 	$router->get('/reservations', [ReservationController::class, 'liste']);
+	$router->get('/chambres/@id', [ChambreController::class, 'detail']);
+
+	$router->get('/clients/@id', [ClientController::class, 'detail']);
+
+	$router->get('/reservations/@id', [ReservationController::class, 'detail']);
 
 
 }, [SecurityHeadersMiddleware::class]);

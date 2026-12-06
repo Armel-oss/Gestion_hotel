@@ -30,4 +30,19 @@ class ReservationController
             'filtres' => $filtres
         ]);
     }
+    public function detail($id)
+    {
+        $reservation = ReservationModel::obtenirParId((int) $id);
+
+        if ($reservation === null) {
+            Flight::halt(404, 'Réservation introuvable');
+        }
+
+        $paiements = ReservationModel::obtenirPaiements((int) $id);
+
+        Flight::render('reservations/detail', [
+            'reservation' => $reservation,
+            'paiements' => $paiements
+        ]);
+    }
 }

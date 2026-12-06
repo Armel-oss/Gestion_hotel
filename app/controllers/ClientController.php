@@ -30,4 +30,19 @@ class ClientController
             'filtres' => $filtres
         ]);
     }
+    public function detail($id)
+    {
+        $client = ClientModel::obtenirParId((int) $id);
+
+        if ($client === null) {
+            Flight::halt(404, 'Client introuvable');
+        }
+
+        $reservations = ClientModel::obtenirReservations((int) $id);
+
+        Flight::render('client/detail', [
+            'client' => $client,
+            'reservations' => $reservations
+        ]);
+    }
 }

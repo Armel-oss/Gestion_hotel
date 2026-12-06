@@ -10,26 +10,19 @@
 
     <h1>Liste des chambres</h1>
 
-<!-- Recherche et filtres -->
+    <!-- Recherche et filtres -->
     <form method="GET" action="/chambres">
 
         <label>Rechercher par numéro :</label>
-        <input
-            type="text"
-            name="recherche"
-            placeholder="Exemple : 101"
-            value="<?= htmlspecialchars($filtres['recherche']) ?>"
-        >
+        <input type="text" name="recherche" placeholder="Exemple : 101"
+            value="<?= htmlspecialchars($filtres['recherche']) ?>">
 
         <label>Type :</label>
         <select name="type_id">
             <option value="0">Tous les types</option>
 
             <?php foreach ($types as $type): ?>
-                <option
-                    value="<?= $type['id'] ?>"
-                    <?= $filtres['type_id'] == $type['id'] ? 'selected' : '' ?>
-                >
+                <option value="<?= $type['id'] ?>" <?= $filtres['type_id'] == $type['id'] ? 'selected' : '' ?>>
                     <?= htmlspecialchars($type['libelle']) ?>
                 </option>
             <?php endforeach; ?>
@@ -39,18 +32,15 @@
         <select name="statut">
             <option value="">Tous les statuts</option>
 
-            <option value="disponible"
-                <?= $filtres['statut'] === 'disponible' ? 'selected' : '' ?>>
+            <option value="disponible" <?= $filtres['statut'] === 'disponible' ? 'selected' : '' ?>>
                 Disponible
             </option>
 
-            <option value="occupee"
-                <?= $filtres['statut'] === 'occupee' ? 'selected' : '' ?>>
+            <option value="occupee" <?= $filtres['statut'] === 'occupee' ? 'selected' : '' ?>>
                 Occupée
             </option>
 
-            <option value="maintenance"
-                <?= $filtres['statut'] === 'maintenance' ? 'selected' : '' ?>>
+            <option value="maintenance" <?= $filtres['statut'] === 'maintenance' ? 'selected' : '' ?>>
                 Maintenance
             </option>
         </select>
@@ -108,7 +98,8 @@
                     <th>Capacité</th>
                     <th>Prix / nuit</th>
                     <th>Statut</th>
-                                    </tr>
+                    <th>Action</th>
+                </tr>
             </thead>
 
             <tbody>
@@ -125,7 +116,10 @@
                         <td><?= number_format($chambre['prix'], 0, ',', ' ') ?> Ar</td>
 
                         <td><?= htmlspecialchars($chambre['statut']) ?></td>
-                                            </tr>
+                        <td>
+                            <a href="/chambres/<?= $chambre['id'] ?>">Voir détail</a>
+                        </td>
+                    </tr>
 
                 <?php endforeach; ?>
 
@@ -135,7 +129,7 @@
 
     <?php endif; ?>
 
-<!-- Pagination -->
+    <!-- Pagination -->
     <br>
 
     <?php if ($pages > 1): ?>
@@ -171,4 +165,5 @@
     <?php endif; ?>
 
 </body>
+
 </html>

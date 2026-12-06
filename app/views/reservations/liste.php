@@ -17,30 +17,23 @@
     <form method="GET" action="/reservations">
 
         <!-- Recherche -->
-        <input
-            type="text"
-            name="recherche"
-            placeholder="Nom du client ou numéro de chambre"
-            value="<?= htmlspecialchars($filtres['recherche']) ?>"
-        >
+        <input type="text" name="recherche" placeholder="Nom du client ou numéro de chambre"
+            value="<?= htmlspecialchars($filtres['recherche']) ?>">
 
         <!-- Filtre par statut -->
         <select name="statut">
 
             <option value="">Tous les statuts</option>
 
-            <option value="confirmee"
-                <?= $filtres['statut'] === 'confirmee' ? 'selected' : '' ?>>
+            <option value="confirmee" <?= $filtres['statut'] === 'confirmee' ? 'selected' : '' ?>>
                 Confirmée
             </option>
 
-            <option value="annulee"
-                <?= $filtres['statut'] === 'annulee' ? 'selected' : '' ?>>
+            <option value="annulee" <?= $filtres['statut'] === 'annulee' ? 'selected' : '' ?>>
                 Annulée
             </option>
 
-            <option value="terminee"
-                <?= $filtres['statut'] === 'terminee' ? 'selected' : '' ?>>
+            <option value="terminee" <?= $filtres['statut'] === 'terminee' ? 'selected' : '' ?>>
                 Terminée
             </option>
 
@@ -49,23 +42,19 @@
         <!-- Tri -->
         <select name="tri">
 
-            <option value="arrivee"
-                <?= $filtres['tri'] === 'arrivee' ? 'selected' : '' ?>>
+            <option value="arrivee" <?= $filtres['tri'] === 'arrivee' ? 'selected' : '' ?>>
                 Date d'arrivée
             </option>
 
-            <option value="depart"
-                <?= $filtres['tri'] === 'depart' ? 'selected' : '' ?>>
+            <option value="depart" <?= $filtres['tri'] === 'depart' ? 'selected' : '' ?>>
                 Date de départ
             </option>
 
-            <option value="statut"
-                <?= $filtres['tri'] === 'statut' ? 'selected' : '' ?>>
+            <option value="statut" <?= $filtres['tri'] === 'statut' ? 'selected' : '' ?>>
                 Statut
             </option>
 
-            <option value="client"
-                <?= $filtres['tri'] === 'client' ? 'selected' : '' ?>>
+            <option value="client" <?= $filtres['tri'] === 'client' ? 'selected' : '' ?>>
                 Nom du client
             </option>
 
@@ -74,13 +63,11 @@
         <!-- Ordre -->
         <select name="ordre">
 
-            <option value="ASC"
-                <?= $filtres['ordre'] === 'ASC' ? 'selected' : '' ?>>
+            <option value="ASC" <?= $filtres['ordre'] === 'ASC' ? 'selected' : '' ?>>
                 Croissant
             </option>
 
-            <option value="DESC"
-                <?= $filtres['ordre'] === 'DESC' ? 'selected' : '' ?>>
+            <option value="DESC" <?= $filtres['ordre'] === 'DESC' ? 'selected' : '' ?>>
                 Décroissant
             </option>
 
@@ -119,6 +106,7 @@
                     <th>Date d'arrivée</th>
                     <th>Date de départ</th>
                     <th>Statut</th>
+                    <th>Action</th>
                 </tr>
             </thead>
 
@@ -155,7 +143,9 @@
                         <td>
                             <?= htmlspecialchars($reservation['statut']) ?>
                         </td>
-
+                        <td>
+                            <a href="/reservations/<?= $reservation['id'] ?>">Voir détail</a>
+                        </td>
                     </tr>
 
                 <?php endforeach; ?>
@@ -199,4 +189,5 @@
     </div>
 
 </body>
+
 </html>

@@ -113,5 +113,95 @@ class ChambreModel
             ORDER BY libelle ASC
         ");
     }
-    
+    // Récupérer une chambre avec son type
+    public static function obtenirParId($id)
+    {
+        $db = Flight::db();
+
+        $sql = "
+        SELECT
+            chambres.id,
+            chambres.numero,
+            chambres.prix,
+            chambres.statut,
+            types_chambre.libelle AS type_chambre,
+            types_chambre.capacite
+        FROM chambres
+        INNER JOIN types_chambre
+            ON chambres.type_id = types_chambre.id
+        WHERE chambres.id = :id
+    ";
+
+        $resultats = $db->fetchAll($sql, [':id' => $id]);
+
+        if (empty($resultats)) {
+            return null;
+        }
+
+        return $resultats[0];
+    }
+
+    // Récupérer les réservations d'une chambre
+    public static function obtenirReservations($id)
+    {
+        $db = Flight::db();
+
+        $sql = "
+        SELECT
+            reservations.id,
+            reservations.date_arrivee,
+            reservations.date_depart,
+            reservations.statut,
+            clients.nom AS nom_client
+        FROM reservations
+        INNER JOIN clients
+            ON reservations.client_id = clients.id
+        WHERE reservations.chambre_id = :id
+        ORDER BY reservations.date_arrivee DESC
+    ";
+
+        return $db->fetchAll($sql, [':id' => $id]);
+    }
+    // Ajouter une nouvelle chambre
+    public static function ajouter($donnees)
+    {
+        $db = Flight::db();
+
+        $sql = "
+        INSERT INTO chambres (numero, type_id, prix, statut)
+        VALUES (:numero, :type_id, :prix, :statut)
+    ";
+
+        $db->runQuery($sql, [
+            ':numero' => $donnees['numero'],
+            ':type_id' => $donnees['type_id'],
+            ':prix' => $donnees['prix'],
+            ':statut' => $donnees['statut']
+        ]);
+    }
+
+    // Modifier une chambre existante
+    public static function modifier($id, $donnees)
+    {
+        $db = Flight::db();
+
+        $sql = "
+        UPDATE chambres
+        SET
+            numero = :numero,
+            type_id = :type_id,
+            prix = :prix,
+            statut = :statut
+        WHERE id = :id
+    ";
+
+        $db->runQuery($sql, [
+            ':numero' => $donnees['numero'],
+            ':type_id' => $donnees['type_id'],
+            ':prix' => $donnees['prix'],
+            ':statut' => $donnees['statut'],
+            ':id' => $id
+        ]);
+    }
+
 }

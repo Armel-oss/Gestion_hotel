@@ -17,25 +17,19 @@
     <form method="GET" action="/clients">
 
         <!-- Recherche -->
-        <input
-            type="text"
-            name="recherche"
-            placeholder="Nom, téléphone ou email"
-            value="<?= htmlspecialchars($filtres['recherche']) ?>"
-        >
+        <input type="text" name="recherche" placeholder="Nom, téléphone ou email"
+            value="<?= htmlspecialchars($filtres['recherche']) ?>">
 
         <!-- Filtre -->
         <select name="coordonnees">
 
             <option value="">Toutes les coordonnées</option>
 
-            <option value="avec"
-                <?= $filtres['coordonnees'] === 'avec' ? 'selected' : '' ?>>
+            <option value="avec" <?= $filtres['coordonnees'] === 'avec' ? 'selected' : '' ?>>
                 Avec coordonnées
             </option>
 
-            <option value="sans"
-                <?= $filtres['coordonnees'] === 'sans' ? 'selected' : '' ?>>
+            <option value="sans" <?= $filtres['coordonnees'] === 'sans' ? 'selected' : '' ?>>
                 Sans coordonnées
             </option>
 
@@ -44,18 +38,15 @@
         <!-- Tri -->
         <select name="tri">
 
-            <option value="nom"
-                <?= $filtres['tri'] === 'nom' ? 'selected' : '' ?>>
+            <option value="nom" <?= $filtres['tri'] === 'nom' ? 'selected' : '' ?>>
                 Nom
             </option>
 
-            <option value="telephone"
-                <?= $filtres['tri'] === 'telephone' ? 'selected' : '' ?>>
+            <option value="telephone" <?= $filtres['tri'] === 'telephone' ? 'selected' : '' ?>>
                 Téléphone
             </option>
 
-            <option value="email"
-                <?= $filtres['tri'] === 'email' ? 'selected' : '' ?>>
+            <option value="email" <?= $filtres['tri'] === 'email' ? 'selected' : '' ?>>
                 Email
             </option>
 
@@ -64,13 +55,11 @@
         <!-- Ordre -->
         <select name="ordre">
 
-            <option value="ASC"
-                <?= $filtres['ordre'] === 'ASC' ? 'selected' : '' ?>>
+            <option value="ASC" <?= $filtres['ordre'] === 'ASC' ? 'selected' : '' ?>>
                 Croissant
             </option>
 
-            <option value="DESC"
-                <?= $filtres['ordre'] === 'DESC' ? 'selected' : '' ?>>
+            <option value="DESC" <?= $filtres['ordre'] === 'DESC' ? 'selected' : '' ?>>
                 Décroissant
             </option>
 
@@ -106,6 +95,7 @@
                     <th>Nom</th>
                     <th>Téléphone</th>
                     <th>Email</th>
+                    <th>Action</th>
                 </tr>
             </thead>
 
@@ -128,7 +118,9 @@
                         <td>
                             <?= htmlspecialchars($client['email'] ?? '') ?>
                         </td>
-
+                        <td>
+                            <a href="/clients/<?= $client['id'] ?>">Voir détail</a>
+                        </td>
                     </tr>
 
                 <?php endforeach; ?>
@@ -172,4 +164,5 @@
     </div>
 
 </body>
+
 </html>

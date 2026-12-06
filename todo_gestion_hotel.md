@@ -32,7 +32,7 @@ Projet à 2 personnes, construit autour des **10 besoins fondamentaux d'une appl
 **Éléments à réaliser**
 - [x] Inscription (formulaire, création du compte, hachage du mot de passe)
 - [x] Connexion (vérification des identifiants, création de la session ou du jeton)
-- [ ] Déconnexion (fin de session, jeton invalidé)
+- [x] Déconnexion (fin de session, jeton invalidé)
 - [ ] Mot de passe oublié (demande, lien par e-mail, nouveau mot de passe)
 - [ ] Session ou jeton JWT (génération, envoi, lecture à chaque requête)
 - [ ] Vérification de l'adresse e-mail (lien de confirmation, compte activé)
@@ -55,7 +55,7 @@ Projet à 2 personnes, construit autour des **10 besoins fondamentaux d'une appl
 
 **Pièges à vérifier**
 - [x] Le contrôle n'est pas fait uniquement côté interface
-- [ ] Le rôle n'est jamais envoyé par le client
+- [x] Le rôle n'est jamais envoyé par le client
 - [ ] Aucune route d'API oubliée (tester chaque route sans droit)
 - [ ] Impossible d'accéder aux données d'autrui en changeant l'id dans l'adresse
 - [ ] Nombre de rôles limité et maintenable
@@ -97,9 +97,9 @@ Projet à 2 personnes, construit autour des **10 besoins fondamentaux d'une appl
 > À livrer **en premier** (composants partagés) : la Personne 2 en a besoin pour ses écrans.
 
 **Éléments à réaliser**
-- [ ] Message de succès (composant réutilisable)
-- [ ] Message d'erreur (composant réutilisable)
-- [ ] Indicateur de chargement
+- [x] Message de succès (composant réutilisable)
+- [x] Message d'erreur (composant réutilisable)
+- [x] Indicateur de chargement
 - [ ] État « liste vide » (composant réutilisable)
 - [ ] Notifications
 

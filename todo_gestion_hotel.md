@@ -80,13 +80,13 @@ Projet à 2 personnes, construit autour des **10 besoins fondamentaux d'une appl
 
 **Éléments à réaliser**
 - [x] Page des informations personnelles (nom, e-mail, téléphone)
-- [ ] Changement de mot de passe
+- [x] Changement de mot de passe
 - [ ] Préférences
 - [ ] Choix de la langue
 - [ ] Réglage des notifications
 
 **Pièges à vérifier**
-- [ ] L'ancien mot de passe est demandé avant le changement
+- [x] L'ancien mot de passe est demandé avant le changement
 - [ ] Le rôle n'est pas modifiable depuis le profil
 - [ ] Les préférences sont conservées après la déconnexion
 - [ ] Le changement d'e-mail passe par une vérification

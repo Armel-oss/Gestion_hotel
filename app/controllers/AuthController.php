@@ -237,17 +237,10 @@ class AuthController
         }
 
         $data = \Flight::request()->data->getData();
-        $csrfToken = $data['csrf_token'] ?? '';
-        $expectedToken = $_SESSION['csrf_token'] ?? '';
         $ancienMotDePasse = $data['ancien_mot_de_passe'] ?? '';
         $nouveauMotDePasse = $data['nouveau_mot_de_passe'] ?? '';
         $confirmation = $data['confirmation_mot_de_passe'] ?? '';
         $errors = [];
-
-        if (!is_string($csrfToken) || !is_string($expectedToken)
-            || $expectedToken === '' || !hash_equals($expectedToken, $csrfToken)) {
-            $errors['general'] = 'La demande a expiré. Veuillez réessayer.';
-        }
 
         if (!is_string($ancienMotDePasse) || $ancienMotDePasse === '') {
             $errors['ancien_mot_de_passe'] = 'Veuillez saisir votre ancien mot de passe.';
@@ -276,11 +269,10 @@ class AuthController
             $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
             $this->app->render('auth/change-password', [
                 'errors' => $errors,
-                'csrfToken' => $_SESSION['csrf_token'],
             ]);
             return;
         }
-
+        
         $this->users->updatePassword((int) $sessionUser['id'], $nouveauMotDePasse);
         unset($_SESSION['csrf_token']);
         $_SESSION['flash_message'] = 'Votre mot de passe a été modifié.';

@@ -27,7 +27,9 @@ class ClientController
             'total' => $resultats['total'],
             'pages' => $resultats['pages'],
             'pageActuelle' => $resultats['pageActuelle'],
-            'filtres' => $filtres
+            'filtres' => $filtres,
+            'nonce' => Flight::get('csp_nonce')
+
         ]);
     }
     public function detail($id)

@@ -7,6 +7,7 @@ use flight\net\Router;
 use app\controllers\ChambreController;
 use app\controllers\ClientController;
 use app\controllers\ReservationController;
+use app\controllers\DashboardController;
 
 /** 
  * @var Router $router 
@@ -67,6 +68,8 @@ $router->group('', function (Router $router) use ($app) {
 	$router->post('/reservations/@id:[0-9]+/modifier', [ReservationController::class, 'modifier']);
 	$router->get('/reservations/@id', [ReservationController::class, 'detail']);
 	$router->post('/reservations/@id:[0-9]+/supprimer', [ReservationController::class, 'supprimerLogiqueReservation']);
+
+	$router->get('/dashboard', [DashboardController::class, 'index']);
 
 
 

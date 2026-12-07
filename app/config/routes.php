@@ -21,6 +21,8 @@ $router->group('/auth', function (Router $router) {
     $router->get('/connexion', [AuthController::class, 'showLogin']);
     $router->post('/connexion', [AuthController::class, 'login']);
 	$router->post('/deconnexion', [AuthController::class, 'logout']);
+	$router->get('/mot-de-passe', [AuthController::class, 'showChangePassword']);
+	$router->post('/mot-de-passe', [AuthController::class, 'changePassword']);
 });
 
 // Profil commun à tous les rôles ; le contrôleur vérifie la session.

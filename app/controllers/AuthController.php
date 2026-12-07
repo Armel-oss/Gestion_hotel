@@ -201,6 +201,89 @@ class AuthController
             $this->app->redirect('/auth/connexion');
             return;
         }
-        $this->app->render('auth/profile', ['user' => $user]);
+        $message = $_SESSION['flash_message'] ?? null;
+        unset($_SESSION['flash_message']);
+        $this->app->render('auth/profile', [
+            'user' => $user,
+            'message' => $message,
+        ]);
+    }
+
+    public function showChangePassword(): void
+    {
+        $this->startSession();
+        $sessionUser = $_SESSION['utilisateur'] ?? null;
+
+        if (!is_array($sessionUser) || !isset($sessionUser['id'])) {
+            $this->app->redirect('/auth/connexion');
+            return;
+        }
+
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        $this->app->render('auth/change-password', [
+            'errors' => [],
+            'csrfToken' => $_SESSION['csrf_token'],
+        ]);
+    }
+
+    public function changePassword(): void
+    {
+        $this->startSession();
+        $sessionUser = $_SESSION['utilisateur'] ?? null;
+
+        if (!is_array($sessionUser) || !isset($sessionUser['id'])) {
+            $this->app->redirect('/auth/connexion');
+            return;
+        }
+
+        $data = \Flight::request()->data->getData();
+        $csrfToken = $data['csrf_token'] ?? '';
+        $expectedToken = $_SESSION['csrf_token'] ?? '';
+        $ancienMotDePasse = $data['ancien_mot_de_passe'] ?? '';
+        $nouveauMotDePasse = $data['nouveau_mot_de_passe'] ?? '';
+        $confirmation = $data['confirmation_mot_de_passe'] ?? '';
+        $errors = [];
+
+        if (!is_string($csrfToken) || !is_string($expectedToken)
+            || $expectedToken === '' || !hash_equals($expectedToken, $csrfToken)) {
+            $errors['general'] = 'La demande a expiré. Veuillez réessayer.';
+        }
+
+        if (!is_string($ancienMotDePasse) || $ancienMotDePasse === '') {
+            $errors['ancien_mot_de_passe'] = 'Veuillez saisir votre ancien mot de passe.';
+        }
+
+        if (!is_string($nouveauMotDePasse) || strlen($nouveauMotDePasse) < 8) {
+            $errors['nouveau_mot_de_passe'] = 'Le nouveau mot de passe doit contenir au moins 8 caractères.';
+        }
+
+        if (!is_string($confirmation) || $confirmation !== $nouveauMotDePasse) {
+            $errors['confirmation_mot_de_passe'] = 'Les deux mots de passe ne correspondent pas.';
+        }
+
+        $user = $this->users->findById((int) $sessionUser['id']);
+        if ($user === null) {
+            $this->app->redirect('/auth/connexion');
+            return;
+        }
+
+        if (is_string($ancienMotDePasse) && $ancienMotDePasse !== ''
+            && !password_verify($ancienMotDePasse, $user['mot_de_passe_hash'])) {
+            $errors['ancien_mot_de_passe'] = 'L’ancien mot de passe est incorrect.';
+        }
+
+        if ($errors !== []) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+            $this->app->render('auth/change-password', [
+                'errors' => $errors,
+                'csrfToken' => $_SESSION['csrf_token'],
+            ]);
+            return;
+        }
+
+        $this->users->updatePassword((int) $sessionUser['id'], $nouveauMotDePasse);
+        unset($_SESSION['csrf_token']);
+        $_SESSION['flash_message'] = 'Votre mot de passe a été modifié.';
+        $this->app->redirect('/profil');
     }
 }

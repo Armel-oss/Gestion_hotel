@@ -150,6 +150,17 @@ body {
     font-size: 0.875rem;
 }
 
+.success-message {
+    padding: 12px;
+    border-radius: 7px;
+    background: #dcfce7;
+    color: #166534;
+}
+
+.auth-card a {
+    color: #1d4ed8;
+}
+
 .password-field {
     display: flex;
     gap: 8px;

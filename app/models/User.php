@@ -43,6 +43,16 @@ class User {
         return $user ?: null;
     }
 
+    public function updatePassword(int $id, string $password): void {
+        $statement = $this->db->prepare(
+            'UPDATE utilisateurs SET mot_de_passe_hash = :mot_de_passe_hash WHERE id = :id'
+        );
+        $statement->execute([
+            ':mot_de_passe_hash' => password_hash($password, PASSWORD_DEFAULT),
+            ':id' => $id,
+        ]);
+    }
+
 }
 
 

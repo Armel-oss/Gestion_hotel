@@ -30,34 +30,21 @@ $email = $client['email'] ?? '';
 
         <div>
             <label>Nom :</label>
-            <input
-                type="text"
-                name="nom"
-                value="<?= htmlspecialchars($nom) ?>"
-                required
-            >
+            <input type="text" name="nom" value="<?= htmlspecialchars($nom) ?>" required>
         </div>
 
         <br>
 
         <div>
             <label>Téléphone :</label>
-            <input
-                type="text"
-                name="telephone"
-                value="<?= htmlspecialchars($telephone) ?>"
-            >
+            <input type="text" name="telephone" value="<?= htmlspecialchars($telephone) ?>">
         </div>
 
         <br>
 
         <div>
             <label>Email :</label>
-            <input
-                type="email"
-                name="email"
-                value="<?= htmlspecialchars($email) ?>"
-            >
+            <input type="email" name="email" value="<?= htmlspecialchars($email) ?>">
         </div>
 
         <br>
@@ -69,4 +56,5 @@ $email = $client['email'] ?? '';
     </form>
 
 </body>
+
 </html>

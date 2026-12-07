@@ -27,7 +27,8 @@ class ChambreController
             'pages' => $resultats['pages'],
             'pageActuelle' => $resultats['pageActuelle'],
             'filtres' => $filtres,
-            'types' => ChambreModel::obtenirTypes()
+            'types' => ChambreModel::obtenirTypes(),
+            'nonce' => Flight::get('csp_nonce')
         ]);
     }
 
@@ -201,4 +202,31 @@ class ChambreController
 
         return $erreurs;
     }
+    public function supprimerLogiqueChambre($id)
+    {
+        $id = (int) $id;
+
+        // Vérifier que la chambre existe
+        $chambre = ChambreModel::obtenirParId($id);
+
+        if ($chambre === null) {
+            Flight::halt(404, 'Chambre introuvable');
+        }
+
+        // Vérifier si la chambre possède des réservations
+        if (ChambreModel::aReservationsActives($id)) {
+            Flight::halt(
+                400,
+                'Impossible de supprimer cette chambre : elle possède des réservations.'
+            );
+        }
+
+        // Effectuer la suppression logique
+        ChambreModel::supprimer($id);
+
+        Flight::redirect('/chambres');
+
+
+    }
+
 }

@@ -161,4 +161,31 @@ class ClientController
 
         return $erreurs;
     }
+
+    public function supprimerLogiqueClient($id)
+    {
+        $id = (int) $id;
+
+        // Vérifier que le client existe
+        $client = ClientModel::obtenirParId($id);
+
+        if ($client === null) {
+            Flight::halt(404, 'Client introuvable');
+        }
+
+        // Vérifier si le client possède des réservations
+        if (ClientModel::aReservationsActives($id)) {
+            Flight::halt(
+                400,
+                'Impossible de supprimer ce client : il possède des réservations.'
+            );
+        }
+
+        ClientModel::supprimer($id);
+
+        Flight::redirect('/clients');
+    }
+
+
+
 }

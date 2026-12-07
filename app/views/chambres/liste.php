@@ -120,16 +120,24 @@
                             <a href="/chambres/<?= $chambre['id'] ?>">Détail</a>
 
                             <a href="/chambres/<?= $chambre['id'] ?>/modifier">Modifier</a>
+
+                            <form method="POST" action="/chambres/<?= $chambre['id'] ?>/supprimer" class="form-suppression">
+
+                                <button type="submit">Supprimer</button>
+
+                            </form>
                         </td>
                     </tr>
 
                 <?php endforeach; ?>
+
 
             </tbody>
 
         </table>
 
         <a href="/chambres/ajouter">Ajouter une chambre</a>
+
 
     <?php endif; ?>
 
@@ -167,6 +175,7 @@
         <?php endif; ?>
 
     <?php endif; ?>
+    <script nonce="<?= htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8') ?>" src="/assets/js/suppression.js"></script>
 
 </body>
 

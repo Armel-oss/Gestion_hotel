@@ -38,6 +38,8 @@ $router->group('', function (Router $router) use ($app) {
 	// Formulaire de modification
 	$router->get('/chambres/@id/modifier', [ChambreController::class, 'formulaireModification']);
 	$router->post('/chambres/@id/modifier', [ChambreController::class, 'modifier']);
+	$router->post('/chambres/@id/supprimer', [ChambreController::class, 'supprimerLogiqueChambre']);
+
 
 	$router->get('/chambres/@id', [ChambreController::class, 'detail']);
 
@@ -50,9 +52,11 @@ $router->group('', function (Router $router) use ($app) {
 
 	$router->get('/clients/@id:[0-9]+/modifier', [ClientController::class, 'formulaireModification']);
 	$router->post('/clients/@id:[0-9]+/modifier', [ClientController::class, 'modifier']);
+	$router->post('/clients/@id:[0-9]+/supprimer', [ClientController::class, 'supprimerLogiqueClient']);
 
 
 	$router->get('/clients/@id', [ClientController::class, 'detail']);
+
 
 	$router->get('/reservations', [ReservationController::class, 'liste']);
 
@@ -62,6 +66,7 @@ $router->group('', function (Router $router) use ($app) {
 	$router->get('/reservations/@id:[0-9]+/modifier', [ReservationController::class, 'formulaireModification']);
 	$router->post('/reservations/@id:[0-9]+/modifier', [ReservationController::class, 'modifier']);
 	$router->get('/reservations/@id', [ReservationController::class, 'detail']);
+	$router->post('/reservations/@id:[0-9]+/supprimer', [ReservationController::class, 'supprimerLogiqueReservation']);
 
 
 

@@ -1,0 +1,13 @@
+Pagination côté client ou côté serveur ?
+- cote serveur
+Comment trier et filtrer sans tout charger ?
+- 
+En quoi consiste le problème N+1 ? Comment
+
+réagir à un identifiant inexistant ?
+
+Où valider les données ? Comment éviter le double envoi ?
+
+Suppression logique ou définitive ? Que devient une donnée liée ?
+- suppression logique c'est juste le statut qui change est dans la page de liste on recupere juste les supprimer le qui sont null
+

@@ -250,5 +250,22 @@ class ReservationController
         return $erreurs;
 
     }
+    // Suppression logique
+    public function supprimerLogiqueReservation($id)
+    {
+        $id = (int) $id;
+
+        // Vérifier que la réservation existe
+        $reservation = ReservationModel::obtenirParId($id);
+
+        if ($reservation === null) {
+            Flight::halt(404, 'Réservation introuvable');
+        }
+
+        // Effectuer la suppression logique
+        ReservationModel::supprimer($id);
+
+        Flight::redirect('/reservations');
+    }
 
 }

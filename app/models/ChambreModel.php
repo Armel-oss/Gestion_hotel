@@ -213,6 +213,23 @@ class ChambreModel
         ]);
     }
 
+    public static function aReservationsActives($id)
+    {
+        $db = Flight::db();
+
+        $sql = "
+        SELECT COUNT(*) AS total
+        FROM reservations
+        WHERE chambre_id = :id
+        AND supprime_le IS NULL
+    ";
+
+        $resultat = $db->fetchAll($sql, [
+            ':id' => $id
+        ]);
+
+        return (int) $resultat[0]['total'] > 0;
+    }
     // Suppression logique
     public static function supprimer($id)
     {

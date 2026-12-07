@@ -79,4 +79,5 @@
     <a href="/reservations">Retour à la liste des réservations</a>
 
 </body>
+
 </html>

@@ -1,3 +1,9 @@
+<?php
+$role = $_SESSION['utilisateur']['role'] ?? null;
+$estAdmin = $role === 'admin';
+$clientReservation = $clientReservation ?? ($role === 'client');
+$baseReservations = $clientReservation ? '/client/reservations' : '/reservations';
+?>
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -8,6 +14,7 @@
 </head>
 
 <body>
+    <?php include __DIR__ . '/../partials/header.php'; ?>
 
     <h1>Liste des réservations</h1>
 
@@ -15,7 +22,7 @@
          RECHERCHE, FILTRE ET TRI
     ====================================== -->
 
-    <form method="GET" action="/reservations">
+    <form method="GET" action="<?= $baseReservations ?>">
 
         <!-- Recherche -->
         <input type="text" name="recherche" placeholder="Nom du client ou numéro de chambre"
@@ -76,7 +83,7 @@
 
         <button type="submit">Rechercher</button>
 
-        <a href="/reservations">Réinitialiser</a>
+        <a href="<?= $baseReservations ?>">Réinitialiser</a>
 
     </form>
 
@@ -145,14 +152,18 @@
                             <?= htmlspecialchars($reservation['statut']) ?>
                         </td>
                         <td>
-                            <a href="/reservations/<?= $reservation['id'] ?>">Voir détail</a>
-                            <a href="/reservations/<?= $reservation['id'] ?>/modifier">Modifier</a>
-                            <form method="POST" action="/reservations/<?= $reservation['id'] ?>/supprimer"
-                                class="form-suppression">
+                            <a href="<?= $baseReservations ?>/<?= $reservation['id'] ?>">Voir détail</a>
+                            <?php if (!$clientReservation): ?>
+                                <a href="/reservations/<?= $reservation['id'] ?>/modifier">Modifier</a>
+                            <?php endif; ?>
+                            <?php if ($estAdmin && !$clientReservation): ?>
+                                <form method="POST" action="/reservations/<?= $reservation['id'] ?>/supprimer"
+                                    class="form-suppression">
 
-                                <button type="submit">Supprimer</button>
+                                    <button type="submit">Supprimer</button>
 
-                            </form>
+                                </form>
+                            <?php endif; ?>
                         </td>
                     </tr>
 
@@ -161,8 +172,13 @@
             </tbody>
 
         </table>
-        <a href="/reservations/ajouter">Ajouter une réservation</a>
 
+    <?php endif; ?>
+
+    <?php if ($clientReservation): ?>
+        <p><a class="button-link" href="/client/reservations/ajouter">Réserver une chambre</a></p>
+    <?php elseif ($role === 'receptionniste'): ?>
+        <p><a class="button-link" href="/reservations/ajouter">Ajouter une réservation</a></p>
     <?php endif; ?>
 
     <!-- =====================================
@@ -198,6 +214,7 @@
     </div>
     <script nonce="<?= htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8') ?>" src="/assets/js/suppression.js"></script>
 
+    <?php include __DIR__ . '/../partials/footer.php'; ?>
 </body>
 
 </html>

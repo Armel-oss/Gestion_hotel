@@ -1,3 +1,4 @@
+<?php $estAdmin = ($_SESSION['utilisateur']['role'] ?? null) === 'admin'; ?>
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -8,6 +9,7 @@
 </head>
 
 <body>
+    <?php include __DIR__ . '/../partials/header.php'; ?>
 
     <h1>Liste des clients</h1>
 
@@ -121,12 +123,12 @@
                         </td>
                         <td>
                             <a href="/clients/<?= $client['id'] ?>">Voir détail</a>
-                            <a href="/clients/<?= $client['id'] ?>/modifier/">Modifier</a>
-                            <form method="POST" action="/clients/<?= $client['id'] ?>/supprimer" class="form-suppression">
-
-                                <button type="submit">Supprimer</button>
-
-                            </form>
+                            <a href="/clients/<?= $client['id'] ?>/modifier">Modifier</a>
+                            <?php if ($estAdmin): ?>
+                                <form method="POST" action="/clients/<?= $client['id'] ?>/supprimer" class="form-suppression">
+                                    <button type="submit">Supprimer</button>
+                                </form>
+                            <?php endif; ?>
 
                         </td>
                     </tr>
@@ -136,9 +138,9 @@
             </tbody>
 
         </table>
-        <a href="clients/ajouter">Ajouter un client</a>
-
     <?php endif; ?>
+
+    <p><a class="button-link" href="/clients/ajouter">Ajouter un client</a></p>
 
 
 
@@ -171,6 +173,7 @@
     </div>
     <script nonce="<?= htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8') ?>" src="/assets/js/suppression.js"></script>
 
+    <?php include __DIR__ . '/../partials/footer.php'; ?>
 </body>
 
 </html>

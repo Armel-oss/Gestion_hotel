@@ -33,14 +33,17 @@ CREATE TABLE chambres (
   type_id INTEGER NOT NULL REFERENCES types_chambre(id),
   prix REAL NOT NULL CHECK (prix >= 0),
   statut TEXT NOT NULL DEFAULT 'disponible'
-    CHECK (statut IN ('disponible','occupee','maintenance'))
+    CHECK (statut IN ('disponible','occupee','maintenance')),
+  supprime_le TEXT DEFAULT NULL
 );
 
 CREATE TABLE clients (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
+  utilisateur_id INTEGER UNIQUE REFERENCES utilisateurs(id),
   nom TEXT NOT NULL,
   telephone TEXT,
-  email TEXT
+  email TEXT,
+  supprime_le TEXT DEFAULT NULL
 );
 
 CREATE TABLE reservations (
@@ -51,6 +54,7 @@ CREATE TABLE reservations (
   date_depart TEXT NOT NULL,
   statut TEXT NOT NULL DEFAULT 'confirmee'
     CHECK (statut IN ('confirmee','annulee','terminee')),
+  supprime_le TEXT DEFAULT NULL,
   CHECK (date_depart > date_arrivee)
 );
 

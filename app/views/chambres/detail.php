@@ -8,6 +8,7 @@
 </head>
 
 <body>
+    <?php include __DIR__ . '/../partials/header.php'; ?>
 
     <h1>Détail de la chambre</h1>
 
@@ -58,7 +59,8 @@
 
     <br>
 
-    <a href="/chambres">Retour à la liste des chambres</a>
+    <a class="back-button" href="/chambres">Retour à la liste des chambres</a>
 
+    <?php include __DIR__ . '/../partials/footer.php'; ?>
 </body>
 </html>

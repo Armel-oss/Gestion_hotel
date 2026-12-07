@@ -1,5 +1,6 @@
 <?php
-$clientId = $reservation['client_id'] ?? '';
+$clientReservation = $clientReservation ?? false;
+$clientId = $clientId ?? ($reservation['client_id'] ?? '');
 $chambreId = $reservation['chambre_id'] ?? '';
 $dateArrivee = $reservation['date_arrivee'] ?? '';
 $dateDepart = $reservation['date_depart'] ?? '';
@@ -17,6 +18,7 @@ $statut = $reservation['statut'] ?? 'confirmee';
 </head>
 
 <body>
+    <?php include __DIR__ . '/../partials/header.php'; ?>
 
     <h1>
         <?= $reservation === null ? 'Ajouter une réservation' : 'Modifier une réservation' ?>
@@ -33,23 +35,30 @@ $statut = $reservation['statut'] ?? 'confirmee';
 
     <form action="<?= htmlspecialchars($action) ?>" method="POST">
 
-        <!-- Choix du client -->
-        <div>
-            <label for="client_id">Client :</label>
+        <?php if ($clientReservation): ?>
+            <div>
+                <label>Client :</label>
+                <p><?= htmlspecialchars($client['nom']) ?></p>
+                <input type="hidden" name="client_id" value="<?= (int) $clientId ?>">
+            </div>
+        <?php else: ?>
+            <div>
+                <label for="client_id">Client :</label>
 
-            <select name="client_id" id="client_id" required>
-                <option value="">Sélectionnez un client</option>
+                <select name="client_id" id="client_id" required>
+                    <option value="">Sélectionnez un client</option>
 
-                <?php foreach ($clients as $client): ?>
-                    <option
-                        value="<?= $client['id'] ?>"
-                        <?= (string) $clientId === (string) $client['id'] ? 'selected' : '' ?>>
-                        <?= htmlspecialchars($client['nom']) ?>
-                    </option>
-                <?php endforeach; ?>
+                    <?php foreach ($clients as $client): ?>
+                        <option
+                            value="<?= $client['id'] ?>"
+                            <?= (string) $clientId === (string) $client['id'] ? 'selected' : '' ?>>
+                            <?= htmlspecialchars($client['nom']) ?>
+                        </option>
+                    <?php endforeach; ?>
 
-            </select>
-        </div>
+                </select>
+            </div>
+        <?php endif; ?>
 
         <br>
 
@@ -106,35 +115,40 @@ $statut = $reservation['statut'] ?? 'confirmee';
 
         <br>
 
-        <!-- Statut -->
-        <div>
-            <label for="statut">Statut :</label>
+        <?php if ($clientReservation): ?>
+            <input type="hidden" name="statut" value="confirmee">
+        <?php else: ?>
+            <!-- Statut -->
+            <div>
+                <label for="statut">Statut :</label>
 
-            <select name="statut" id="statut" required>
+                <select name="statut" id="statut" required>
 
-                <option value="confirmee" <?= $statut === 'confirmee' ? 'selected' : '' ?>>
-                    Confirmée
-                </option>
+                    <option value="confirmee" <?= $statut === 'confirmee' ? 'selected' : '' ?>>
+                        Confirmée
+                    </option>
 
-                <option value="annulee" <?= $statut === 'annulee' ? 'selected' : '' ?>>
-                    Annulée
-                </option>
+                    <option value="annulee" <?= $statut === 'annulee' ? 'selected' : '' ?>>
+                        Annulée
+                    </option>
 
-                <option value="terminee" <?= $statut === 'terminee' ? 'selected' : '' ?>>
-                    Terminée
-                </option>
+                    <option value="terminee" <?= $statut === 'terminee' ? 'selected' : '' ?>>
+                        Terminée
+                    </option>
 
-            </select>
-        </div>
+                </select>
+            </div>
+        <?php endif; ?>
 
         <br>
 
-        <button type="submit">Enregistrer la réservation</button>
+        <button type="submit"><?= $clientReservation ? 'Réserver cette chambre' : 'Enregistrer la réservation' ?></button>
 
-        <a href="/reservations">Annuler</a>
+        <a class="button-secondary" href="<?= $clientReservation ? '/client/reservations' : '/reservations' ?>">Annuler</a>
 
     </form>
 
+    <?php include __DIR__ . '/../partials/footer.php'; ?>
 </body>
 
 </html>

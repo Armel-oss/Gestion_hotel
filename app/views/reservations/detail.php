@@ -1,3 +1,7 @@
+<?php
+$clientReservation = $clientReservation ?? false;
+$baseReservations = $clientReservation ? '/client/reservations' : '/reservations';
+?>
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -8,6 +12,7 @@
 </head>
 
 <body>
+    <?php include __DIR__ . '/../partials/header.php'; ?>
 
     <h1>Détail de la réservation</h1>
 
@@ -24,9 +29,13 @@
 
     <p>
         Nom :
-        <a href="/clients/<?= $reservation['client_id'] ?>">
+        <?php if ($clientReservation): ?>
             <?= htmlspecialchars($reservation['nom_client']) ?>
-        </a>
+        <?php else: ?>
+            <a href="/clients/<?= $reservation['client_id'] ?>">
+                <?= htmlspecialchars($reservation['nom_client']) ?>
+            </a>
+        <?php endif; ?>
     </p>
 
     <p>Téléphone : <?= htmlspecialchars($reservation['telephone'] ?? '') ?></p>
@@ -38,9 +47,13 @@
 
     <p>
         Numéro :
-        <a href="/chambres/<?= $reservation['chambre_id'] ?>">
+        <?php if ($clientReservation): ?>
             <?= htmlspecialchars($reservation['numero_chambre']) ?>
-        </a>
+        <?php else: ?>
+            <a href="/chambres/<?= $reservation['chambre_id'] ?>">
+                <?= htmlspecialchars($reservation['numero_chambre']) ?>
+            </a>
+        <?php endif; ?>
     </p>
 
     <p>Type : <?= htmlspecialchars($reservation['type_chambre']) ?></p>
@@ -77,8 +90,9 @@
 
     <br>
 
-    <a href="/reservations">Retour à la liste des réservations</a>
+    <a class="back-button" href="<?= $baseReservations ?>">Retour à mes réservations</a>
 
+    <?php include __DIR__ . '/../partials/footer.php'; ?>
 </body>
 
 </html>

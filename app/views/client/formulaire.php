@@ -14,6 +14,7 @@ $email = $client['email'] ?? '';
 </head>
 
 <body>
+    <?php include __DIR__ . '/../partials/header.php'; ?>
 
     <h1>
         <?= $client === null ? 'Ajouter un client' : 'Modifier un client' ?>
@@ -52,10 +53,11 @@ $email = $client['email'] ?? '';
 
         <button type="submit">Enregistrer</button>
 
-        <a href="/clients">Annuler</a>
+        <a class="button-secondary" href="/clients">Annuler</a>
 
     </form>
 
+    <?php include __DIR__ . '/../partials/footer.php'; ?>
 </body>
 
 </html>

@@ -1,3 +1,4 @@
+<?php $estAdmin = ($_SESSION['utilisateur']['role'] ?? null) === 'admin'; ?>
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -8,6 +9,7 @@
 </head>
 
 <body>
+    <?php include __DIR__ . '/../partials/header.php'; ?>
 
     <h1>Liste des chambres</h1>
 
@@ -120,13 +122,12 @@
                         <td>
                             <a href="/chambres/<?= $chambre['id'] ?>">Détail</a>
 
-                            <a href="/chambres/<?= $chambre['id'] ?>/modifier">Modifier</a>
-
-                            <form method="POST" action="/chambres/<?= $chambre['id'] ?>/supprimer" class="form-suppression">
-
-                                <button type="submit">Supprimer</button>
-
-                            </form>
+                            <?php if ($estAdmin): ?>
+                                <a href="/chambres/<?= $chambre['id'] ?>/modifier">Modifier</a>
+                                <form method="POST" action="/chambres/<?= $chambre['id'] ?>/supprimer" class="form-suppression">
+                                    <button type="submit">Supprimer</button>
+                                </form>
+                            <?php endif; ?>
                         </td>
                     </tr>
 
@@ -137,9 +138,10 @@
 
         </table>
 
-        <a href="/chambres/ajouter">Ajouter une chambre</a>
+    <?php endif; ?>
 
-
+    <?php if ($estAdmin): ?>
+        <p><a class="button-link" href="/chambres/ajouter">Ajouter une chambre</a></p>
     <?php endif; ?>
 
     <!-- Pagination -->
@@ -178,6 +180,7 @@
     <?php endif; ?>
     <script nonce="<?= htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8') ?>" src="/assets/js/suppression.js"></script>
 
+    <?php include __DIR__ . '/../partials/footer.php'; ?>
 </body>
 
 </html>

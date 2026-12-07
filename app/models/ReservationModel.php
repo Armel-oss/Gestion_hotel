@@ -7,7 +7,7 @@ use Flight;
 class ReservationModel
 {
     // Récupérer les réservations actives selon les filtres
-    public static function obtenirToutes($filtres)
+    public static function obtenirToutes($filtres, ?int $clientId = null)
     {
         $db = Flight::db();
 
@@ -17,6 +17,11 @@ class ReservationModel
         $conditions[] = "reservations.supprime_le IS NULL";
         $conditions[] = "clients.supprime_le IS NULL";
         $conditions[] = "chambres.supprime_le IS NULL";
+
+        if ($clientId !== null) {
+            $conditions[] = 'reservations.client_id = :client_id';
+            $parametres[':client_id'] = $clientId;
+        }
 
         // Recherche par client ou chambre
         if ($filtres['recherche'] !== '') {
@@ -126,9 +131,16 @@ class ReservationModel
     }
 
     // Récupérer une réservation active avec son client et sa chambre
-    public static function obtenirParId($id)
+    public static function obtenirParId($id, ?int $clientId = null)
     {
         $db = Flight::db();
+
+        $clientCondition = '';
+        $parametres = [':id' => $id];
+        if ($clientId !== null) {
+            $clientCondition = 'AND reservations.client_id = :client_id';
+            $parametres[':client_id'] = $clientId;
+        }
 
         $sql = "
             SELECT
@@ -159,9 +171,10 @@ class ReservationModel
             AND reservations.supprime_le IS NULL
             AND clients.supprime_le IS NULL
             AND chambres.supprime_le IS NULL
+            $clientCondition
         ";
 
-        $resultats = $db->fetchAll($sql, [':id' => $id]);
+        $resultats = $db->fetchAll($sql, $parametres);
 
         if (empty($resultats)) {
             return null;

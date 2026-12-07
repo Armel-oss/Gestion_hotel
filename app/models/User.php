@@ -18,15 +18,53 @@ class User {
         if ($roleId === false) {
             throw new RuntimeException('Role "client" not found in the database.');
         }
-        $statement = $this->db->prepare('INSERT INTO utilisateurs (nom, email, mot_de_passe_hash, role_id) VALUES (:nom, :email, :mot_de_passe_hash, :role_id)');
-        $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-        $statement->execute([
-            ':nom' => $nom,
-            ':email' => $email,
-            ':mot_de_passe_hash' => $hashedPassword,
-            ':role_id' => $roleId
-        ]);
-        return (int)$this->db->lastInsertId();
+        $this->db->beginTransaction();
+
+        try {
+            $statement = $this->db->prepare('INSERT INTO utilisateurs (nom, email, mot_de_passe_hash, role_id) VALUES (:nom, :email, :mot_de_passe_hash, :role_id)');
+            $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+            $statement->execute([
+                ':nom' => $nom,
+                ':email' => $email,
+                ':mot_de_passe_hash' => $hashedPassword,
+                ':role_id' => $roleId
+            ]);
+
+            $userId = (int) $this->db->lastInsertId();
+            $existingClientStatement = $this->db->prepare(
+                'SELECT id FROM clients WHERE lower(email) = lower(:email) AND utilisateur_id IS NULL AND supprime_le IS NULL ORDER BY id LIMIT 1'
+            );
+            $existingClientStatement->execute([':email' => $email]);
+            $existingClientId = $existingClientStatement->fetchColumn();
+
+            if ($existingClientId !== false) {
+                $clientStatement = $this->db->prepare(
+                    'UPDATE clients SET utilisateur_id = :utilisateur_id, nom = :nom WHERE id = :id'
+                );
+                $clientStatement->execute([
+                    ':utilisateur_id' => $userId,
+                    ':nom' => $nom,
+                    ':id' => (int) $existingClientId,
+                ]);
+            } else {
+                $clientStatement = $this->db->prepare(
+                    'INSERT INTO clients (utilisateur_id, nom, email) VALUES (:utilisateur_id, :nom, :email)'
+                );
+                $clientStatement->execute([
+                    ':utilisateur_id' => $userId,
+                    ':nom' => $nom,
+                    ':email' => $email,
+                ]);
+            }
+
+            $this->db->commit();
+            return $userId;
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
     }
 
     public function findByEmail(string $email): ?array {

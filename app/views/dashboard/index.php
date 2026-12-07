@@ -1,4 +1,5 @@
 <?php
+$role = $_SESSION['utilisateur']['role'] ?? null;
 $totalChambres = $statistiques['totalChambres'];
 
 $maximumRevenu = 1;
@@ -30,6 +31,7 @@ if ($totalChambres > 0) {
 </head>
 
 <body>
+    <?php include __DIR__ . '/../partials/header.php'; ?>
 
     <h1>Tableau de bord</h1>
 
@@ -240,17 +242,21 @@ if ($totalChambres > 0) {
     <h2>Actions rapides</h2>
 
     <ul>
-        <li>
-            <a href="/reservations/ajouter">Ajouter une réservation</a>
-        </li>
+        <?php if ($role === 'receptionniste'): ?>
+            <li>
+                <a href="/reservations/ajouter">Réserver pour un client</a>
+            </li>
+        <?php endif; ?>
 
         <li>
             <a href="/clients/ajouter">Ajouter un client</a>
         </li>
 
-        <li>
-            <a href="/chambres/ajouter">Ajouter une chambre</a>
-        </li>
+        <?php if ($role === 'admin'): ?>
+            <li>
+                <a href="/chambres/ajouter">Ajouter une chambre</a>
+            </li>
+        <?php endif; ?>
 
         <li>
             <a href="/reservations">Voir les réservations</a>
@@ -265,5 +271,6 @@ if ($totalChambres > 0) {
         </li>
     </ul>
 
+    <?php include __DIR__ . '/../partials/footer.php'; ?>
 </body>
 </html>

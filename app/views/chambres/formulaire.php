@@ -15,6 +15,7 @@ $statut = $chambre['statut'] ?? 'disponible';
 </head>
 
 <body>
+    <?php include __DIR__ . '/../partials/header.php'; ?>
 
     <h1>
         <?= $chambre === null ? 'Ajouter une chambre' : 'Modifier une chambre' ?>
@@ -99,9 +100,10 @@ $statut = $chambre['statut'] ?? 'disponible';
 
         <button type="submit">Enregistrer</button>
 
-        <a href="/chambres">Annuler</a>
+        <a class="button-secondary" href="/chambres">Annuler</a>
 
     </form>
 
+    <?php include __DIR__ . '/../partials/footer.php'; ?>
 </body>
 </html>

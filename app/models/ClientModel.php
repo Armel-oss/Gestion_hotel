@@ -6,6 +6,17 @@ use Flight;
 
 class ClientModel
 {
+    public static function obtenirPourUtilisateurId(int $utilisateurId)
+    {
+        $db = Flight::db();
+        $resultats = $db->fetchAll(
+            'SELECT id, nom, telephone, email FROM clients WHERE utilisateur_id = :utilisateur_id AND supprime_le IS NULL LIMIT 1',
+            [':utilisateur_id' => $utilisateurId]
+        );
+
+        return $resultats[0] ?? null;
+    }
+
     // Récupérer les clients actifs selon les filtres
     public static function obtenirToutes($filtres)
     {

@@ -35,14 +35,14 @@ $backUrl = $requestPath === $homeUrl
                 <nav class="site-nav" aria-label="Navigation principale">
                     <?php if ($currentRole === 'admin'): ?>
                         <a href="/admin/dashboard">Tableau de bord</a>
-                        <a href="/admin/chambres">Chambres</a>
-                        <a href="/admin/clients">Clients</a>
-                        <a href="/admin/reservations">Réservations</a>
+                        <a href="/chambres">Chambres</a>
+                        <a href="/clients">Clients</a>
+                        <a href="/reservations">Réservations</a>
                     <?php elseif ($currentRole === 'receptionniste'): ?>
                         <a href="/receptionniste/dashboard">Tableau de bord</a>
-                        <a href="/receptionniste/chambres">Chambres</a>
-                        <a href="/receptionniste/clients">Clients</a>
-                        <a href="/receptionniste/reservations">Réservations</a>
+                        <a href="/chambres">Chambres</a>
+                        <a href="/clients">Clients</a>
+                        <a href="/reservations">Réservations</a>
                         <a class="nav-primary" href="/reservations/ajouter">Réserver pour un client</a>
                     <?php elseif ($currentRole === 'client'): ?>
                         <a href="/client/dashboard">Mon espace</a>

@@ -28,59 +28,7 @@ $autoriserRoles = static function (array $roles) {
 	};
 };
 
-$enregistrerRoutesListes = static function (Router $router): void {
-	$router->get('/chambres', [ChambreController::class, 'liste']);
-	$router->get('/clients', [ClientController::class, 'liste']);
-	$router->get('/reservations', [ReservationController::class, 'liste']);
-};
-
-$enregistrerRoutesDetails = static function (Router $router): void {
-	$router->get('/chambres/@id', [ChambreController::class, 'detail']);
-	$router->get('/clients/@id', [ClientController::class, 'detail']);
-	$router->get('/reservations/@id', [ReservationController::class, 'detail']);
-};
-
-$enregistrerRoutesClients = static function (Router $router): void {
-	$router->get('/clients/ajouter', [ClientController::class, 'formulaireAjout']);
-	$router->post('/clients/ajouter', [ClientController::class, 'enregistrer']);
-	$router->get('/clients/@id:[0-9]+/modifier', [ClientController::class, 'formulaireModification']);
-	$router->post('/clients/@id:[0-9]+/modifier', [ClientController::class, 'modifier']);
-};
-
-$enregistrerRoutesChambresAdmin = static function (Router $router): void {
-	$router->get('/chambres/ajouter', [ChambreController::class, 'formulaireAjout']);
-	$router->post('/chambres/ajouter', [ChambreController::class, 'enregistrer']);
-	$router->get('/chambres/@id/modifier', [ChambreController::class, 'formulaireModification']);
-	$router->post('/chambres/@id/modifier', [ChambreController::class, 'modifier']);
-};
-
-$enregistrerRoutesReservations = static function (Router $router): void {
-	$router->get('/reservations/@id:[0-9]+/modifier', [ReservationController::class, 'formulaireModification']);
-	$router->post('/reservations/@id:[0-9]+/modifier', [ReservationController::class, 'modifier']);
-};
-
-$enregistrerRoutesCreationReservation = static function (Router $router): void {
-	$router->get('/reservations/ajouter', [ReservationController::class, 'formulaireAjout']);
-	$router->post('/reservations/ajouter', [ReservationController::class, 'enregistrer']);
-};
-
-$enregistrerRoutesSuppressionAdmin = static function (Router $router): void {
-	$router->post('/chambres/@id/supprimer', [ChambreController::class, 'supprimerLogiqueChambre']);
-	$router->post('/clients/@id:[0-9]+/supprimer', [ClientController::class, 'supprimerLogiqueClient']);
-	$router->post('/reservations/@id:[0-9]+/supprimer', [ReservationController::class, 'supprimerLogiqueReservation']);
-};
-
-$router->group('/', function (Router $router) use (
-	$app,
-	$autoriserRoles,
-	$enregistrerRoutesListes,
-	$enregistrerRoutesDetails,
-	$enregistrerRoutesClients,
-	$enregistrerRoutesChambresAdmin,
-	$enregistrerRoutesReservations,
-	$enregistrerRoutesCreationReservation,
-	$enregistrerRoutesSuppressionAdmin
-) {
+$router->group('/', function (Router $router) use ($app, $autoriserRoles) {
 	$router->get('/', function () use ($app) {
 		$app->render('welcome', ['message' => 'Bienvenue dans l’application de gestion de l’hôtel.']);
 	});
@@ -101,30 +49,77 @@ $router->group('/', function (Router $router) use (
 
 	$router->get('/profil', [AuthController::class, 'showProfile']);
 
-	// Anciennes URL métier conservées et protégées par rôle.
-	$router->group('', function (Router $router) use (
-		$enregistrerRoutesListes,
-		$enregistrerRoutesClients,
-		$enregistrerRoutesReservations
-	) {
+	// Toutes les routes concernant les chambres sont regroupées ici.
+	$router->group('/chambres', function (Router $router) use ($autoriserRoles) {
+		$router->group('', function (Router $router) {
+			$router->get('/ajouter', [ChambreController::class, 'formulaireAjout']);
+			$router->post('/ajouter', [ChambreController::class, 'enregistrer']);
+		}, [$autoriserRoles(['admin'])]);
+
+		$router->group('', function (Router $router) {
+			$router->get('', [ChambreController::class, 'liste']);
+		}, [$autoriserRoles(['admin', 'receptionniste'])]);
+
+		$router->group('', function (Router $router) {
+			$router->get('/@id/modifier', [ChambreController::class, 'formulaireModification']);
+			$router->post('/@id/modifier', [ChambreController::class, 'modifier']);
+			$router->post('/@id/supprimer', [ChambreController::class, 'supprimerLogiqueChambre']);
+		}, [$autoriserRoles(['admin'])]);
+
+		$router->group('', function (Router $router) {
+			$router->get('/@id', [ChambreController::class, 'detail']);
+		}, [$autoriserRoles(['admin', 'receptionniste'])]);
+	});
+
+	// Toutes les routes concernant les clients sont regroupées ici.
+	$router->group('/clients', function (Router $router) use ($autoriserRoles) {
+		$router->group('', function (Router $router) {
+			$router->get('', [ClientController::class, 'liste']);
+			$router->get('/ajouter', [ClientController::class, 'formulaireAjout']);
+			$router->post('/ajouter', [ClientController::class, 'enregistrer']);
+			$router->get('/@id:[0-9]+/modifier', [ClientController::class, 'formulaireModification']);
+			$router->post('/@id:[0-9]+/modifier', [ClientController::class, 'modifier']);
+			$router->get('/@id', [ClientController::class, 'detail']);
+		}, [$autoriserRoles(['admin', 'receptionniste'])]);
+
+		$router->group('', function (Router $router) {
+			$router->post('/@id:[0-9]+/supprimer', [ClientController::class, 'supprimerLogiqueClient']);
+		}, [$autoriserRoles(['admin'])]);
+	});
+
+	// Toutes les routes concernant les réservations sont regroupées ici.
+	$router->group('/reservations', function (Router $router) use ($autoriserRoles) {
+		$router->group('', function (Router $router) {
+			$router->get('', [ReservationController::class, 'liste']);
+			$router->get('/@id:[0-9]+/modifier', [ReservationController::class, 'formulaireModification']);
+			$router->post('/@id:[0-9]+/modifier', [ReservationController::class, 'modifier']);
+		}, [$autoriserRoles(['admin', 'receptionniste'])]);
+
+		$router->group('', function (Router $router) {
+			$router->get('/ajouter', [ReservationController::class, 'formulaireAjout']);
+			$router->post('/ajouter', [ReservationController::class, 'enregistrer']);
+		}, [$autoriserRoles(['receptionniste'])]);
+
+		$router->group('', function (Router $router) {
+			$router->get('/@id', [ReservationController::class, 'detail']);
+		}, [$autoriserRoles(['admin', 'receptionniste'])]);
+
+		$router->group('', function (Router $router) {
+			$router->post('/@id:[0-9]+/supprimer', [ReservationController::class, 'supprimerLogiqueReservation']);
+		}, [$autoriserRoles(['admin'])]);
+	});
+
+	$router->group('', function (Router $router) {
 		$router->get('/dashboard', [DashboardController::class, 'index']);
-		$enregistrerRoutesListes($router);
-		$enregistrerRoutesClients($router);
-		$enregistrerRoutesReservations($router);
 	}, [$autoriserRoles(['admin', 'receptionniste'])]);
 
-	$router->group('', function (Router $router) use ($enregistrerRoutesChambresAdmin, $enregistrerRoutesSuppressionAdmin) {
-		$enregistrerRoutesChambresAdmin($router);
-		$enregistrerRoutesSuppressionAdmin($router);
+	$router->group('/admin', function (Router $router) {
+		$router->get('/dashboard', [DashboardController::class, 'index']);
 	}, [$autoriserRoles(['admin'])]);
 
-	$router->group('', function (Router $router) use ($enregistrerRoutesCreationReservation) {
-		$enregistrerRoutesCreationReservation($router);
+	$router->group('/receptionniste', function (Router $router) {
+		$router->get('/dashboard', [DashboardController::class, 'index']);
 	}, [$autoriserRoles(['receptionniste'])]);
-
-	$router->group('', function (Router $router) use ($enregistrerRoutesDetails) {
-		$enregistrerRoutesDetails($router);
-	}, [$autoriserRoles(['admin', 'receptionniste'])]);
 
 	$router->group('/api', function (Router $router) {
 		$router->get('/users', [ApiExampleController::class, 'getUsers']);
@@ -132,38 +127,7 @@ $router->group('/', function (Router $router) use (
 		$router->post('/users/@id:[0-9]', [ApiExampleController::class, 'updateUser']);
 	}, [$autoriserRoles(['admin'])]);
 
-	$router->group('/admin', function (Router $router) use (
-		$enregistrerRoutesListes,
-		$enregistrerRoutesClients,
-		$enregistrerRoutesChambresAdmin,
-		$enregistrerRoutesReservations,
-		$enregistrerRoutesSuppressionAdmin,
-		$enregistrerRoutesDetails
-	) {
-		$router->get('/dashboard', [DashboardController::class, 'index']);
-		$enregistrerRoutesListes($router);
-		$enregistrerRoutesClients($router);
-		$enregistrerRoutesChambresAdmin($router);
-		$enregistrerRoutesReservations($router);
-		$enregistrerRoutesSuppressionAdmin($router);
-		$enregistrerRoutesDetails($router);
-	}, [$autoriserRoles(['admin'])]);
-
-	$router->group('/receptionniste', function (Router $router) use (
-		$enregistrerRoutesListes,
-		$enregistrerRoutesClients,
-		$enregistrerRoutesCreationReservation,
-		$enregistrerRoutesReservations,
-		$enregistrerRoutesDetails
-	) {
-		$router->get('/dashboard', [DashboardController::class, 'index']);
-		$enregistrerRoutesListes($router);
-		$enregistrerRoutesClients($router);
-		$enregistrerRoutesCreationReservation($router);
-		$enregistrerRoutesReservations($router);
-		$enregistrerRoutesDetails($router);
-	}, [$autoriserRoles(['receptionniste'])]);
-
+	// L’ancienne destination de connexion dirige chaque compte vers son espace.
 	$router->get('/client', function () {
 		$utilisateur = $_SESSION['utilisateur'] ?? null;
 		$destinations = [
@@ -177,14 +141,19 @@ $router->group('/', function (Router $router) use (
 		\Flight::redirect($destination);
 	});
 
+	// L’espace client regroupe son tableau de bord, son profil et ses réservations.
 	$router->group('/client', function (Router $router) use ($app) {
 		$router->get('/dashboard', function () use ($app) {
 			$app->render('client/dashboard');
 		});
-		$router->get('/reservations', [ReservationController::class, 'listeClient']);
-		$router->get('/reservations/ajouter', [ReservationController::class, 'formulaireAjoutClient']);
-		$router->post('/reservations/ajouter', [ReservationController::class, 'enregistrerClient']);
-		$router->get('/reservations/@id:[0-9]+', [ReservationController::class, 'detailClient']);
+
 		$router->get('/profil', [AuthController::class, 'showProfile']);
+
+		$router->group('/reservations', function (Router $router) {
+			$router->get('', [ReservationController::class, 'listeClient']);
+			$router->get('/ajouter', [ReservationController::class, 'formulaireAjoutClient']);
+			$router->post('/ajouter', [ReservationController::class, 'enregistrerClient']);
+			$router->get('/@id:[0-9]+', [ReservationController::class, 'detailClient']);
+		});
 	}, [$autoriserRoles(['client'])]);
 }, [SecurityHeadersMiddleware::class]);

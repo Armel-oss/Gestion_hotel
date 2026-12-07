@@ -12,6 +12,7 @@ $passwordError = $errors['mot_de_passe'] ?? null;
     <title>Connexion</title>
     <link rel="stylesheet" href="/css/auth.css">
     <script src="/js/auth-password.js" defer nonce="<?= htmlspecialchars((string) \Flight::get('csp_nonce'), ENT_QUOTES, 'UTF-8') ?>"></script>
+    <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
     <?php include __DIR__ . '/../partials/header.php'; ?>

@@ -1,0 +1,234 @@
+:root {
+    color-scheme: light;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #172b4d;
+    background: #f4f7fb;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    color: #172b4d;
+    background: #f4f7fb;
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.55;
+}
+
+a {
+    color: #1459a6;
+}
+
+a:hover {
+    color: #0c3970;
+}
+
+body > h1,
+body > h2,
+body > p,
+body > form,
+body > table,
+body > ul,
+body > hr,
+body > svg {
+    width: min(100% - 40px, 1160px);
+    margin-right: auto;
+    margin-left: auto;
+}
+
+body > h1 {
+    margin-top: 34px;
+    margin-bottom: 12px;
+    color: #12345a;
+    font-size: clamp(1.7rem, 3vw, 2.25rem);
+    line-height: 1.2;
+}
+
+body > h2 {
+    margin-top: 30px;
+    margin-bottom: 10px;
+    color: #17436f;
+    font-size: 1.25rem;
+}
+
+body > p {
+    margin-top: 10px;
+    margin-bottom: 14px;
+}
+
+body > form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 14px;
+    margin-top: 18px;
+    margin-bottom: 22px;
+    padding: 20px;
+    border: 1px solid #dce5f0;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(28, 55, 90, 0.06);
+}
+
+body > form label {
+    display: grid;
+    gap: 6px;
+    color: #344d6b;
+    font-size: 0.92rem;
+    font-weight: 600;
+}
+
+input,
+select,
+textarea,
+button {
+    font: inherit;
+}
+
+body > form input,
+body > form select,
+body > form textarea {
+    min-height: 42px;
+    padding: 8px 11px;
+    border: 1px solid #c6d2e0;
+    border-radius: 7px;
+    background: #fff;
+    color: #172b4d;
+}
+
+body > form input:focus,
+body > form select:focus,
+body > form textarea:focus {
+    border-color: #2872c7;
+    outline: 3px solid rgba(40, 114, 199, 0.14);
+}
+
+button,
+body > form button {
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 7px;
+    background: #1768b2;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button:hover,
+body > form button:hover {
+    background: #0e4e8c;
+}
+
+body > table {
+    margin-top: 18px;
+    margin-bottom: 28px;
+    overflow: hidden;
+    border: 1px solid #dce5f0;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(28, 55, 90, 0.06);
+}
+
+body > table th,
+body > table td {
+    padding: 12px 14px;
+    border-right: 1px solid #e7edf4;
+    border-bottom: 1px solid #e7edf4;
+    text-align: left;
+    vertical-align: top;
+}
+
+body > table th {
+    background: #eaf1f8;
+    color: #173b63;
+    font-size: 0.9rem;
+}
+
+body > table tr:last-child td {
+    border-bottom: 0;
+}
+
+body > table th:last-child,
+body > table td:last-child {
+    border-right: 0;
+}
+
+body > table a {
+    display: inline-block;
+    margin: 2px 5px 2px 0;
+    font-weight: 600;
+}
+
+body > table form.form-suppression {
+    display: inline;
+    margin: 0;
+}
+
+body > table form.form-suppression button {
+    min-height: 34px;
+    padding: 5px 10px;
+    background: #b83c45;
+}
+
+body > table form.form-suppression button:hover {
+    background: #8d2630;
+}
+
+body > ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 28px;
+    padding: 18px 22px 18px 42px;
+    border: 1px solid #dce5f0;
+    border-radius: 10px;
+    background: #fff;
+}
+
+body > hr {
+    margin-top: 28px;
+    margin-bottom: 28px;
+    border: 0;
+    border-top: 1px solid #dce5f0;
+}
+
+body > svg {
+    display: block;
+    max-width: 100%;
+    margin-top: 12px;
+    margin-bottom: 12px;
+}
+
+@media (max-width: 700px) {
+    body > h1,
+    body > h2,
+    body > p,
+    body > form,
+    body > table,
+    body > ul,
+    body > hr,
+    body > svg {
+        width: min(100% - 24px, 1160px);
+    }
+
+    body > form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    body > form label,
+    body > form input,
+    body > form select,
+    body > form textarea {
+        width: 100%;
+    }
+
+    body > table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+}

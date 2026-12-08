@@ -16,8 +16,8 @@ Projet à 2 personnes, construit autour des **10 besoins fondamentaux d'une appl
 
 ## Étape 0 — À faire ensemble (avant de se séparer)
 
-- [ ] Choisir la technologie (front, back, base de données)
-- [ ] Créer le dépôt Git et définir les branches (une branche par besoin)
+- [X] Choisir la technologie (front, back, base de données)
+- [X] Créer le dépôt Git et définir les branches (une branche par besoin)
 - [ ] Définir le modèle de données (utilisateur, chambre, client, réservation, paiement)
 - [ ] Définir la liste des rôles et des droits (tableau rôle × action)
 - [ ] Définir le format des routes d'API et des réponses d'erreur
@@ -30,32 +30,32 @@ Projet à 2 personnes, construit autour des **10 besoins fondamentaux d'une appl
 ## Besoin 1 — Authentification
 
 **Éléments à réaliser**
-- [ ] Inscription (formulaire, création du compte, hachage du mot de passe)
-- [ ] Connexion (vérification des identifiants, création de la session ou du jeton)
-- [ ] Déconnexion (fin de session, jeton invalidé)
+- [x] Inscription (formulaire, création du compte, hachage du mot de passe)
+- [x] Connexion (vérification des identifiants, création de la session ou du jeton)
+- [x] Déconnexion (fin de session, jeton invalidé)
 - [ ] Mot de passe oublié (demande, lien par e-mail, nouveau mot de passe)
 - [ ] Session ou jeton JWT (génération, envoi, lecture à chaque requête)
 - [ ] Vérification de l'adresse e-mail (lien de confirmation, compte activé)
 
 **Pièges à vérifier**
-- [ ] Aucun mot de passe en clair en base
+- [x] Aucun mot de passe en clair en base
 - [ ] Le jeton a une date d'expiration
-- [ ] Le message d'erreur de connexion n'est pas trop précis (pas de « e-mail inconnu »)
+- [x] Le message d'erreur de connexion n'est pas trop précis (pas de « e-mail inconnu »)
 - [ ] Nombre de tentatives de connexion limité
 - [ ] Le secret JWT n'est pas écrit dans le code (variable d'environnement)
 
 ## Besoin 2 — Autorisation
 
 **Éléments à réaliser**
-- [ ] Rôles (admin, réceptionniste, client) stockés côté serveur
-- [ ] Pages protégées (redirection si non connecté ou rôle insuffisant)
-- [ ] Routes d'API protégées (middleware d'authentification et de rôle)
+- [x] Rôles (admin, réceptionniste, client) stockés côté serveur
+- [x] Pages protégées (redirection si non connecté ou rôle insuffisant)
+- [x] Routes d'API protégées (middleware d'authentification et de rôle)
 - [ ] Droits par action (créer, modifier, supprimer, consulter)
-- [ ] Propriété des données (un client ne voit que ses propres réservations)
+- [x] Propriété des données (un client ne voit que ses propres réservations)
 
 **Pièges à vérifier**
-- [ ] Le contrôle n'est pas fait uniquement côté interface
-- [ ] Le rôle n'est jamais envoyé par le client
+- [x] Le contrôle n'est pas fait uniquement côté interface
+- [x] Le rôle n'est jamais envoyé par le client
 - [ ] Aucune route d'API oubliée (tester chaque route sans droit)
 - [ ] Impossible d'accéder aux données d'autrui en changeant l'id dans l'adresse
 - [ ] Nombre de rôles limité et maintenable
@@ -79,14 +79,14 @@ Projet à 2 personnes, construit autour des **10 besoins fondamentaux d'une appl
 ## Besoin 9 — Profil et paramètres
 
 **Éléments à réaliser**
-- [ ] Page des informations personnelles (nom, e-mail, téléphone)
-- [ ] Changement de mot de passe
+- [x] Page des informations personnelles (nom, e-mail, téléphone)
+- [x] Changement de mot de passe
 - [ ] Préférences
 - [ ] Choix de la langue
 - [ ] Réglage des notifications
 
 **Pièges à vérifier**
-- [ ] L'ancien mot de passe est demandé avant le changement
+- [x] L'ancien mot de passe est demandé avant le changement
 - [ ] Le rôle n'est pas modifiable depuis le profil
 - [ ] Les préférences sont conservées après la déconnexion
 - [ ] Le changement d'e-mail passe par une vérification
@@ -97,9 +97,9 @@ Projet à 2 personnes, construit autour des **10 besoins fondamentaux d'une appl
 > À livrer **en premier** (composants partagés) : la Personne 2 en a besoin pour ses écrans.
 
 **Éléments à réaliser**
-- [ ] Message de succès (composant réutilisable)
-- [ ] Message d'erreur (composant réutilisable)
-- [ ] Indicateur de chargement
+- [x] Message de succès (composant réutilisable)
+- [x] Message d'erreur (composant réutilisable)
+- [x] Indicateur de chargement
 - [ ] État « liste vide » (composant réutilisable)
 - [ ] Notifications
 

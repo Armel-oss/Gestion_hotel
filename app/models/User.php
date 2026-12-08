@@ -1,0 +1,97 @@
+<?php
+namespace app\models;
+
+use PDO;
+use RuntimeException;
+
+class User {
+    private PDO $db;
+
+    public function __construct(PDO $db) {
+        $this->db = $db;
+    }
+
+    public function createUser(string $nom,string $email,string $password): int {
+        $roleStatement = $this->db->prepare('SELECT id FROM roles WHERE nom = :role LIMIT 1');
+        $roleStatement->execute([':role'=>'client']);
+        $roleId = $roleStatement->fetchColumn();
+        if ($roleId === false) {
+            throw new RuntimeException('Role "client" not found in the database.');
+        }
+        $this->db->beginTransaction();
+
+        try {
+            $statement = $this->db->prepare('INSERT INTO utilisateurs (nom, email, mot_de_passe_hash, role_id) VALUES (:nom, :email, :mot_de_passe_hash, :role_id)');
+            $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+            $statement->execute([
+                ':nom' => $nom,
+                ':email' => $email,
+                ':mot_de_passe_hash' => $hashedPassword,
+                ':role_id' => $roleId
+            ]);
+
+            $userId = (int) $this->db->lastInsertId();
+            $existingClientStatement = $this->db->prepare(
+                'SELECT id FROM clients WHERE lower(email) = lower(:email) AND utilisateur_id IS NULL AND supprime_le IS NULL ORDER BY id LIMIT 1'
+            );
+            $existingClientStatement->execute([':email' => $email]);
+            $existingClientId = $existingClientStatement->fetchColumn();
+
+            if ($existingClientId !== false) {
+                $clientStatement = $this->db->prepare(
+                    'UPDATE clients SET utilisateur_id = :utilisateur_id, nom = :nom WHERE id = :id'
+                );
+                $clientStatement->execute([
+                    ':utilisateur_id' => $userId,
+                    ':nom' => $nom,
+                    ':id' => (int) $existingClientId,
+                ]);
+            } else {
+                $clientStatement = $this->db->prepare(
+                    'INSERT INTO clients (utilisateur_id, nom, email) VALUES (:utilisateur_id, :nom, :email)'
+                );
+                $clientStatement->execute([
+                    ':utilisateur_id' => $userId,
+                    ':nom' => $nom,
+                    ':email' => $email,
+                ]);
+            }
+
+            $this->db->commit();
+            return $userId;
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    public function findByEmail(string $email): ?array {
+        $statement = $this->db->prepare('SELECT utilisateurs.id,utilisateurs.nom,utilisateurs.email,utilisateurs.mot_de_passe_hash,roles.nom AS role FROM utilisateurs INNER JOIN roles ON utilisateurs.role_id = roles.id WHERE utilisateurs.email = :email LIMIT 1');
+        $statement->execute([':email' => $email]);
+        $user = $statement->fetch(PDO::FETCH_ASSOC);
+        return $user ?: null;
+        
+    }
+    public function findById(int $id): ?array {
+        $statement = $this->db->prepare('SELECT utilisateurs.id,utilisateurs.nom,utilisateurs.email,utilisateurs.cree_le,utilisateurs.mot_de_passe_hash,roles.nom AS role FROM utilisateurs INNER JOIN roles ON utilisateurs.role_id = roles.id WHERE utilisateurs.id = :id LIMIT 1');
+        $statement->execute([':id' => $id]);
+        $user = $statement->fetch(PDO::FETCH_ASSOC);
+        return $user ?: null;
+    }
+
+    public function updatePassword(int $id, string $password): void {
+        $statement = $this->db->prepare(
+            'UPDATE utilisateurs SET mot_de_passe_hash = :mot_de_passe_hash WHERE id = :id'
+        );
+        $statement->execute([
+            ':mot_de_passe_hash' => password_hash($password, PASSWORD_DEFAULT),
+            ':id' => $id,
+        ]);
+    }
+
+}
+
+
+?>

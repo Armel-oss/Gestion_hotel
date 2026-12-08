@@ -21,8 +21,10 @@ $requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $backUrl = $requestPath === $homeUrl
     ? '/profil'
     : $homeUrl;
+    
 ?>
 <header class="site-header">
+    <?php include __DIR__ . '/filAriane.php'; ?>
     <div class="site-header-content">
         <a class="site-brand" href="<?= htmlspecialchars($homeUrl, ENT_QUOTES, 'UTF-8') ?>">
             <span class="brand-mark" aria-hidden="true">H</span>

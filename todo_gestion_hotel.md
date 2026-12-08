@@ -63,7 +63,7 @@ Projet à 2 personnes, construit autour des **10 besoins fondamentaux d'une appl
 ## Besoin 3 — Navigation
 
 **Éléments à réaliser**
-- [ ] Menu principal (différent selon le rôle)
+- [x] Menu principal (différent selon le rôle)
 - [ ] Routes : une adresse par écran
 - [ ] Fil d'Ariane
 - [ ] Page d'accueil

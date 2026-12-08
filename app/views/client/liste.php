@@ -94,7 +94,6 @@
 
             <thead>
                 <tr>
-                    <th>ID</th>
                     <th>Nom</th>
                     <th>Téléphone</th>
                     <th>Email</th>
@@ -108,7 +107,6 @@
 
                     <tr>
 
-                        <td><?= (int) $client['id'] ?></td>
 
                         <td>
                             <?= htmlspecialchars($client['nom']) ?>

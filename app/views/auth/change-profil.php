@@ -25,8 +25,6 @@ $email = $values['email'] ?? '';
         <?php endif; ?>
 
         <form class="auth-form" action="/auth/change-profil" method="post">
-            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
-
             <div class="form-field">
                 <label for="nom">Nom</label>
                 <input

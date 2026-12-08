@@ -608,6 +608,204 @@ body > svg {
     text-decoration: underline;
 }
 
+/* Tableau de bord partagé par l'administration et la réception. */
+body:has(> form[action="/dashboard"]) > h1 {
+    margin-top: 38px;
+    margin-bottom: 8px;
+}
+
+body:has(> form[action="/dashboard"]) > p:first-of-type {
+    margin-top: 0;
+    color: #65798a;
+    font-size: 0.95rem;
+}
+
+body:has(> form[action="/dashboard"]) > form[action="/dashboard"] {
+    align-items: center;
+    gap: 12px;
+    margin-top: 22px;
+    padding: 16px 20px;
+    background: #fff;
+}
+
+body:has(> form[action="/dashboard"]) > form[action="/dashboard"] label {
+    display: block;
+    margin-right: 4px;
+}
+
+body:has(> form[action="/dashboard"]) > form[action="/dashboard"] select {
+    min-width: 190px;
+}
+
+body:has(> form[action="/dashboard"]) > h2 {
+    margin-top: 32px;
+    margin-bottom: 12px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid #dce5ec;
+    color: #173c4d;
+    font-size: 1.3rem;
+}
+
+body:has(> form[action="/dashboard"]) > p {
+    max-width: 1160px;
+    color: #5f7383;
+    line-height: 1.65;
+}
+
+body:has(> form[action="/dashboard"]) > table {
+    table-layout: fixed;
+}
+
+body:has(> form[action="/dashboard"]) > table th {
+    padding: 15px 12px;
+    background: #eaf2f3;
+    color: #365766;
+    font-size: 0.86rem;
+    letter-spacing: 0.01em;
+    text-align: center;
+    text-transform: none;
+}
+
+body:has(> form[action="/dashboard"]) > table td {
+    padding: 18px 12px;
+    color: #173c4d;
+    font-size: clamp(1.15rem, 2vw, 1.65rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: 750;
+    text-align: center;
+    vertical-align: middle;
+}
+
+body:has(> form[action="/dashboard"]) > table td:last-child {
+    color: #126b70;
+}
+
+body:has(> form[action="/dashboard"]) > hr {
+    margin-top: 30px;
+    margin-bottom: 30px;
+    border-top-color: #d5e0e7;
+}
+
+body:has(> form[action="/dashboard"]) > svg {
+    width: min(100% - 48px, 580px);
+    height: auto;
+    padding: 5px;
+    border: 1px solid #e1e9ee;
+    border-radius: 9px;
+    background: #edf3f6;
+}
+
+/* Légende du graphique des chambres. */
+body:has(> form[action="/dashboard"]) > ul:first-of-type {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    margin-top: 12px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    list-style: none;
+}
+
+body:has(> form[action="/dashboard"]) > ul:first-of-type li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #334d60;
+    font-weight: 600;
+}
+
+body:has(> form[action="/dashboard"]) > ul:first-of-type li::before {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: #3498db;
+    content: "";
+}
+
+body:has(> form[action="/dashboard"]) > ul:first-of-type li:nth-child(2)::before {
+    background: #2ecc71;
+}
+
+body:has(> form[action="/dashboard"]) > ul:first-of-type li:nth-child(3)::before {
+    background: #e67e22;
+}
+
+/* Alertes du tableau de bord. */
+body:has(> form[action="/dashboard"]) > h2:nth-of-type(4) + p,
+body:has(> form[action="/dashboard"]) > h2:nth-of-type(4) + p + p {
+    max-width: 1160px;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    padding: 13px 16px;
+    border: 1px solid #dce5ec;
+    border-radius: 9px;
+    background: #fff;
+}
+
+body:has(> form[action="/dashboard"]) > h2:nth-of-type(4) + p:has(+ p) {
+    border-color: #f0d7a4;
+    background: #fff8e8;
+}
+
+/* Raccourcis présentés comme des actions distinctes. */
+body:has(> form[action="/dashboard"]) > h2:last-of-type + ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    list-style: none;
+}
+
+body:has(> form[action="/dashboard"]) > h2:last-of-type + ul a {
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    padding: 14px 16px;
+    border: 1px solid #dce5ec;
+    border-radius: 10px;
+    background: #fff;
+    font-weight: 650;
+    text-decoration: none;
+    transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+}
+
+body:has(> form[action="/dashboard"]) > h2:last-of-type + ul a:hover {
+    transform: translateY(-1px);
+    border-color: #9fc9c6;
+    background: #f7fbfa;
+}
+
+@media (max-width: 700px) {
+    body:has(> form[action="/dashboard"]) > form[action="/dashboard"] {
+        align-items: stretch;
+    }
+
+    body:has(> form[action="/dashboard"]) > form[action="/dashboard"] label,
+    body:has(> form[action="/dashboard"]) > form[action="/dashboard"] select,
+    body:has(> form[action="/dashboard"]) > form[action="/dashboard"] button {
+        width: 100%;
+    }
+
+    body:has(> form[action="/dashboard"]) > table {
+        table-layout: auto;
+    }
+
+    body:has(> form[action="/dashboard"]) > table th,
+    body:has(> form[action="/dashboard"]) > table td {
+        min-width: 135px;
+    }
+
+    body:has(> form[action="/dashboard"]) > ul:first-of-type {
+        padding: 0;
+    }
+}
+
 .breadcrumb [aria-current="page"] {
     color: #ebedf0;
     font-weight: 650;

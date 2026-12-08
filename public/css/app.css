@@ -574,7 +574,7 @@ body > svg {
     width: min(100% - 48px, 1360px);
     margin: 0 auto;
     padding: 12px 0 4px;
-    color: #62778a;
+    color: #e6e7e9;
     font-size: 0.9rem;
 }
 
@@ -595,21 +595,21 @@ body > svg {
 }
 
 .breadcrumb__separator {
-    color: #8192a0;
+    color: #e0e3e6;
 }
 
 .breadcrumb a {
-    color: #126b70;
+    color: #eef3f3;
     text-decoration: none;
 }
 
 .breadcrumb a:hover {
-    color: #084b50;
+    color: #fafbfb;
     text-decoration: underline;
 }
 
 .breadcrumb [aria-current="page"] {
-    color: #1b2b40;
+    color: #ebedf0;
     font-weight: 650;
 }
 

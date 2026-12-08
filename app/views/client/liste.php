@@ -124,10 +124,12 @@
                         <td>
                             <a href="/clients/<?= $client['id'] ?>">Voir détail</a>
                             <a href="/clients/<?= $client['id'] ?>/modifier">Modifier</a>
-                            <?php if ($estAdmin): ?>
+                            <?php if ($estAdmin && empty($client['utilisateur_id'])): ?>
                                 <form method="POST" action="/clients/<?= $client['id'] ?>/supprimer" class="form-suppression">
                                     <button type="submit">Supprimer</button>
                                 </form>
+                            <?php elseif ($estAdmin): ?>
+                                <span title="Cette fiche est liée à un compte de connexion.">Compte associé</span>
                             <?php endif; ?>
 
                         </td>

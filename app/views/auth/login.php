@@ -20,6 +20,7 @@ $passwordError = $errors['mot_de_passe'] ?? null;
         <h1>Connexion</h1>
         <p class="auth-subtitle">Connectez-vous à votre compte.</p>
 
+
         <form id="login-form" class="auth-form"  action="/auth/connexion" method="post">
             <div class="form-field">
                 <label for="email">Adresse e-mail</label>
@@ -27,7 +28,7 @@ $passwordError = $errors['mot_de_passe'] ?? null;
                     type="email"
                     id="email"
                     name="email"
-                    value="<?= htmlspecialchars($emailValue, ENT_QUOTES, 'UTF-8') ?>"
+                    value="admin@example.test"
                     placeholder="vous@exemple.com"
                     autocomplete="email"
                     aria-invalid="<?= $emailError ? 'true' : 'false' ?>"
@@ -48,6 +49,7 @@ $passwordError = $errors['mot_de_passe'] ?? null;
                         type="password"
                         id="mot_de_passe"
                         name="mot_de_passe"
+                        value="12345678"
                         autocomplete="current-password"
                         data-password-input
                         aria-invalid="<?= $passwordError ? 'true' : 'false' ?>"

@@ -20,6 +20,8 @@
             <?= htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8') ?>
         </p>
 
+        <p><a href="/auth/change-profil">Modifier mon nom et mon e-mail</a></p>
+
         <p><strong>Rôle :</strong>
             <?= htmlspecialchars($user['role'], ENT_QUOTES, 'UTF-8') ?>
         </p>

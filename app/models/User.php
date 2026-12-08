@@ -93,7 +93,37 @@ class User {
             ':id' => $id,
         ]);
     }
+    public function updateProfil(int $id, string $nom, string $email): void {
+        $this->db->beginTransaction();
 
+        try {
+            $statement = $this->db->prepare(
+                'UPDATE utilisateurs SET nom = :nom, email = :email WHERE id = :id'
+            );
+            $statement->execute([
+                ':nom' => $nom,
+                ':email' => $email,
+                ':id' => $id,
+            ]);
+
+            // Garder la fiche client synchronisée avec le compte de connexion.
+            $clientStatement = $this->db->prepare(
+                'UPDATE clients SET nom = :nom, email = :email WHERE utilisateur_id = :id'
+            );
+            $clientStatement->execute([
+                ':nom' => $nom,
+                ':email' => $email,
+                ':id' => $id,
+            ]);
+
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
+    }
 }
 
 

@@ -105,24 +105,29 @@ class ClientController
     // Traiter la modification
     public function modifier($id)
     {
+        $id = (int) $id;
+        $client = ClientModel::obtenirParId($id);
+
+        if ($client === null) {
+            Flight::halt(404, 'Client introuvable');
+            return;
+        }
+
         $donnees = $this->recupererDonnees();
-        $erreurs = $this->validerDonnees($donnees);
+        $utilisateurId = ClientModel::obtenirUtilisateurIdAssocie($id);
+        $erreurs = $this->validerDonnees($donnees, $utilisateurId);
 
         if (!empty($erreurs)) {
             Flight::render('client/formulaire', [
                 'client' => $donnees,
                 'erreurs' => $erreurs,
-                'action' => '/clients/' . (int) $id . '/modifier'
+                'action' => '/clients/' . $id . '/modifier'
             ]);
             return;
         }
 
-        if (ClientModel::obtenirParId((int) $id) === null) {
-            Flight::halt(404, 'Client introuvable');
-        }
-
         try {
-            ClientModel::modifier((int) $id, $donnees);
+            ClientModel::modifier($id, $donnees);
             Flight::redirect('/clients');
         } catch (\Throwable $e) {
             $erreurs[] = "Une erreur est survenue pendant la modification.";
@@ -130,7 +135,7 @@ class ClientController
             Flight::render('client/formulaire', [
                 'client' => $donnees,
                 'erreurs' => $erreurs,
-                'action' => '/clients/' . (int) $id . '/modifier'
+                'action' => '/clients/' . $id . '/modifier'
             ]);
         }
     }
@@ -141,12 +146,12 @@ class ClientController
         return [
             'nom' => trim($_POST['nom'] ?? ''),
             'telephone' => trim($_POST['telephone'] ?? ''),
-            'email' => trim($_POST['email'] ?? '')
+            'email' => strtolower(trim($_POST['email'] ?? ''))
         ];
     }
 
     // Valider les données
-    private function validerDonnees($donnees)
+    private function validerDonnees($donnees, ?int $utilisateurId = null)
     {
         $erreurs = [];
 
@@ -161,6 +166,13 @@ class ClientController
             $erreurs[] = "L'adresse email n'est pas valide.";
         }
 
+        if ($utilisateurId !== null) {
+            if ($donnees['email'] === '') {
+                $erreurs[] = "L'adresse e-mail est obligatoire pour une fiche liée à un compte de connexion.";
+            } elseif (ClientModel::emailUtilisateurUtiliseParAutreCompte($utilisateurId, $donnees['email'])) {
+                $erreurs[] = "Cette adresse e-mail est déjà utilisée par un autre compte.";
+            }
+        }
         return $erreurs;
     }
 
@@ -173,6 +185,14 @@ class ClientController
 
         if ($client === null) {
             Flight::halt(404, 'Client introuvable');
+        }
+
+        if (ClientModel::obtenirUtilisateurIdAssocie($id) !== null) {
+            Flight::halt(
+                400,
+                'Impossible de supprimer cette fiche : un compte de connexion y est associé.'
+            );
+            return;
         }
 
         // Vérifier si le client possède des réservations

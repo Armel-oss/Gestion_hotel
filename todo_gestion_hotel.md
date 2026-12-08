@@ -63,16 +63,16 @@ Projet à 2 personnes, construit autour des **10 besoins fondamentaux d'une appl
 ## Besoin 3 — Navigation
 
 **Éléments à réaliser**
-- [ ] Menu principal (différent selon le rôle)
+- [x] Menu principal (différent selon le rôle)
 - [ ] Routes : une adresse par écran
-- [ ] Fil d'Ariane
-- [ ] Page d'accueil
+- [x] Fil d'Ariane
+- [x] Page d'accueil
 - [ ] Page 404
 
 **Pièges à vérifier**
-- [ ] Le menu est adapté à chaque rôle
-- [ ] Le retour arrière fonctionne partout
-- [ ] Aucun lien mort (tester tous les liens)
+- [x] Le menu est adapté à chaque rôle
+- [x] Le retour arrière fonctionne partout
+- [x] Aucun lien mort (tester tous les liens)
 - [ ] L'état de la page n'est pas perdu au rafraîchissement
 - [ ] Pas trop de niveaux à traverser pour atteindre une fonction
 

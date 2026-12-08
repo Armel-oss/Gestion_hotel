@@ -570,3 +570,52 @@ body > svg {
         margin-top: 30px;
     }
 }
+.breadcrumb {
+    width: min(100% - 48px, 1360px);
+    margin: 0 auto;
+    padding: 12px 0 4px;
+    color: #e6e7e9;
+    font-size: 0.9rem;
+}
+
+.breadcrumb__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.breadcrumb__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.breadcrumb__separator {
+    color: #e0e3e6;
+}
+
+.breadcrumb a {
+    color: #eef3f3;
+    text-decoration: none;
+}
+
+.breadcrumb a:hover {
+    color: #fafbfb;
+    text-decoration: underline;
+}
+
+.breadcrumb [aria-current="page"] {
+    color: #ebedf0;
+    font-weight: 650;
+}
+
+@media (max-width: 640px) {
+    .breadcrumb {
+        width: min(100% - 32px, 1360px);
+        font-size: 0.85rem;
+    }
+}

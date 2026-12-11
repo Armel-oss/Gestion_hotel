@@ -5,6 +5,7 @@ namespace app\controllers;
 use app\middlewares\SecurityHeadersMiddleware;
 use app\models\User;
 use flight\Engine;
+use app\models\AuditLogModel;
 use app\utils\Mailer;
 
 class AuthController
@@ -12,6 +13,8 @@ class AuthController
     private Engine $app;
     private User $users;
     private Mailer $mailer;
+
+
 
     public function __construct(Engine $app)
     {
@@ -105,7 +108,17 @@ class AuthController
 
         $user = $this->users->findByEmail($email);
 
+        // Adresse e-mail inconnue
         if ($user === null) {
+
+            AuditLogModel::enregistrer(
+                null,
+                'connexion_echouee',
+                'utilisateur',
+                null,
+                'Adresse e-mail inconnue'
+            );
+
             $this->app->render('auth/login', [
                 'email' => $email,
                 'errors' => [
@@ -114,8 +127,16 @@ class AuthController
             ]);
             return;
         }
-
         if (!password_verify($motDePasse, $user['mot_de_passe_hash'])) {
+                   // Mot de passe incorrect
+            AuditLogModel::enregistrer(
+                (int) $user['id'],
+                'connexion_echouee',
+                'utilisateur',
+                (int) $user['id'],
+                'Échec d’authentification'
+            );
+
             $this->app->render('auth/login', [
                 'email' => $email,
                 'errors' => [
@@ -124,6 +145,7 @@ class AuthController
             ]);
             return;
         }
+        // Mot de passe incorrect
         $this->startSession();
         session_regenerate_id(true);
         $_SESSION['utilisateur'] = [
@@ -193,17 +215,18 @@ class AuthController
         $this->app->redirect('/auth/connexion');
     }
 
-    public function showProfile():void {
+    public function showProfile(): void
+    {
         $this->startSession();
         $sessionUser = $_SESSION['utilisateur'] ?? null;
 
-        if(!is_array($sessionUser) || !isset($sessionUser['id'])) {
+        if (!is_array($sessionUser) || !isset($sessionUser['id'])) {
             $this->app->redirect('/auth/connexion');
             return;
         }
-        
-        $user = $this->users->findById((int)$sessionUser['id']);
-        if($user === null) {
+
+        $user = $this->users->findById((int) $sessionUser['id']);
+        if ($user === null) {
             $this->app->redirect('/auth/connexion');
             return;
         }
@@ -373,8 +396,10 @@ class AuthController
             return;
         }
 
-        if (is_string($ancienMotDePasse) && $ancienMotDePasse !== ''
-            && !password_verify($ancienMotDePasse, $user['mot_de_passe_hash'])) {
+        if (
+            is_string($ancienMotDePasse) && $ancienMotDePasse !== ''
+            && !password_verify($ancienMotDePasse, $user['mot_de_passe_hash'])
+        ) {
             $errors['ancien_mot_de_passe'] = 'L’ancien mot de passe est incorrect.';
         }
 
@@ -385,7 +410,7 @@ class AuthController
             ]);
             return;
         }
-        
+
         $this->users->updatePassword((int) $sessionUser['id'], $nouveauMotDePasse);
         unset($_SESSION['csrf_token']);
         $_SESSION['flash_message'] = 'Votre mot de passe a été modifié.';

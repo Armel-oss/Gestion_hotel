@@ -6,6 +6,7 @@ use app\controllers\ChambreController;
 use app\controllers\ClientController;
 use app\controllers\DashboardController;
 use app\controllers\ReservationController;
+use app\controllers\AuditController;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
@@ -71,6 +72,9 @@ $router->group('/', function (Router $router) use ($app, $autoriserRoles) {
 			$router->get('/@id/modifier', [ChambreController::class, 'formulaireModification']);
 			$router->post('/@id/modifier', [ChambreController::class, 'modifier']);
 			$router->post('/@id/supprimer', [ChambreController::class, 'supprimerLogiqueChambre']);
+			$router->post('/@id/supprimer-definitivement',[ChambreController::class, 'supprimerDefinitivementChambre']);
+			$router->get('/admin/chambres-supprimees',[ChambreController::class, 'listeChambresSupprimees']);
+			$router->get('/journal', [AuditController::class, 'index']);
 		}, [$autoriserRoles(['admin'])]);
 
 		$router->group('', function (Router $router) {
@@ -122,6 +126,7 @@ $router->group('/', function (Router $router) use ($app, $autoriserRoles) {
 
 	$router->group('/admin', function (Router $router) {
 		$router->get('/dashboard', [DashboardController::class, 'index']);
+		$router->get('/journal', [AuditController::class, 'index']);
 	}, [$autoriserRoles(['admin'])]);
 
 	$router->group('/receptionniste', function (Router $router) {

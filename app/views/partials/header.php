@@ -40,6 +40,7 @@ $backUrl = $requestPath === $homeUrl
                         <a href="/chambres">Chambres</a>
                         <a href="/clients">Clients</a>
                         <a href="/reservations">Réservations</a>
+                        <a href="/chambres/journal">Journal</a>
                     <?php elseif ($currentRole === 'receptionniste'): ?>
                         <a href="/receptionniste/dashboard">Tableau de bord</a>
                         <a href="/chambres">Chambres</a>

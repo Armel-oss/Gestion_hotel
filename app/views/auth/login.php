@@ -81,6 +81,9 @@ $passwordError = $errors['mot_de_passe'] ?? null;
         </form>
 
         <p class="auth-footer">Pas encore de compte ? <a href="/auth/inscription">Créer un compte</a></p>
+        <p>
+            <a href="/auth/mot-de-passe-oublie">Mot de passe oublié ?</a>
+        </p>
     </main>
     <?php include __DIR__ . '/../partials/footer.php'; ?>
 </body>

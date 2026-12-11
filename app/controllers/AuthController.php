@@ -5,16 +5,22 @@ namespace app\controllers;
 use app\middlewares\SecurityHeadersMiddleware;
 use app\models\User;
 use flight\Engine;
+use app\utils\Mailer;
 
 class AuthController
 {
     private Engine $app;
     private User $users;
+    private Mailer $mailer;
 
     public function __construct(Engine $app)
     {
         $this->app = $app;
         $this->users = new User($app->db());
+        $this->mailer = new Mailer(
+            $app->get('mail_config'), 
+            $app->get('app_url')
+        );
     }
 
     public function register(): void
@@ -384,5 +390,176 @@ class AuthController
         unset($_SESSION['csrf_token']);
         $_SESSION['flash_message'] = 'Votre mot de passe a été modifié.';
         $this->app->redirect('/profil');
+    }
+    public function showForgotPassword(): void
+{
+    $this->startSession();
+
+    $_SESSION['forgot_password_csrf'] = bin2hex(random_bytes(32));
+
+    $this->app->render('auth/forgot-password', [
+        'csrfToken' => $_SESSION['forgot_password_csrf'],
+        'message' => null,
+        'error' => null,
+    ]);
+}
+
+    public function sendResetLink(): void
+    {
+        $this->startSession();
+
+        $data = \Flight::request()->data->getData();
+        $csrfToken = $data['csrf_token'] ?? '';
+        $sessionToken = $_SESSION['forgot_password_csrf'] ?? '';
+
+        if (
+            !is_string($csrfToken)
+            || !is_string($sessionToken)
+            || $sessionToken === ''
+            || !hash_equals($sessionToken, $csrfToken)
+        ) {
+            $this->app->render('auth/forgot-password', [
+                'csrfToken' => bin2hex(random_bytes(32)),
+                'message' => null,
+                'error' => 'Le formulaire a expiré. Veuillez réessayer.',
+            ]);
+            return;
+        }
+
+        unset($_SESSION['forgot_password_csrf']);
+
+        $emailInput = $data['email'] ?? '';
+        $email = is_string($emailInput)
+            ? strtolower(trim($emailInput))
+            : '';
+
+        $message =
+            'Si un compte correspond à cette adresse, un lien sera envoyé.';
+
+        if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $user = $this->users->findByEmail($email);
+
+            if ($user !== null) {
+                $token = bin2hex(random_bytes(32));
+                $tokenHash = hash('sha256', $token);
+
+                $this->users->createResetToken(
+                    (int) $user['id'],
+                    $tokenHash
+                );
+
+                try {
+                    $this->mailer->sendResetLink($user['email'], $token);
+                } catch (\Throwable $e) {
+                    $this->users->deleteResetToken($tokenHash);
+
+                    // Ne pas afficher les détails SMTP au visiteur.
+                    error_log('Échec de l’envoi du lien de réinitialisation.');
+                }
+            }
+        }
+
+        $_SESSION['forgot_password_csrf'] = bin2hex(random_bytes(32));
+
+        $this->app->render('auth/forgot-password', [
+            'csrfToken' => $_SESSION['forgot_password_csrf'],
+            'message' => $message,
+            'error' => null,
+        ]);
+    }
+
+    public function showResetPassword(): void
+    {
+        $this->startSession();
+
+        $token = $_GET['token'] ?? '';
+        $token = is_string($token) ? $token : '';
+
+        if (
+            !preg_match('/\A[a-f0-9]{64}\z/', $token)
+            || !$this->users->isValidResetToken(hash('sha256', $token))
+        ) {
+            $this->renderResetPassword('', [
+                'jeton' => 'Ce lien est invalide ou a expiré.',
+            ]);
+            return;
+        }
+
+        $this->renderResetPassword($token, []);
+    }
+
+    public function resetPassword(): void
+    {
+        $this->startSession();
+
+        $data = \Flight::request()->data->getData();
+
+        $tokenInput = $data['token'] ?? '';
+        $token = is_string($tokenInput) ? $tokenInput : '';
+
+        $csrfInput = $data['csrf_token'] ?? '';
+        $sessionToken = $_SESSION['password_reset_csrf'] ?? '';
+
+        if (
+            !is_string($csrfInput)
+            || !is_string($sessionToken)
+            || $sessionToken === ''
+            || !hash_equals($sessionToken, $csrfInput)
+        ) {
+            $this->renderResetPassword($token, [
+                'general' => 'Le formulaire a expiré. Veuillez réessayer.',
+            ]);
+            return;
+        }
+
+        $password = $data['nouveau_mot_de_passe'] ?? '';
+        $confirmation = $data['confirmation_mot_de_passe'] ?? '';
+        $errors = [];
+
+        if (!is_string($token) || !preg_match('/\A[a-f0-9]{64}\z/', $token)) {
+            $errors['jeton'] = 'Ce lien est invalide ou a expiré.';
+        }
+
+        if (!is_string($password) || strlen($password) < 8) {
+            $errors['nouveau_mot_de_passe'] =
+                'Le mot de passe doit contenir au moins 8 caractères.';
+        }
+
+        if (!is_string($confirmation) || $confirmation !== $password) {
+            $errors['confirmation_mot_de_passe'] =
+                'Les deux mots de passe ne correspondent pas.';
+        }
+
+        if ($errors !== []) {
+            $this->renderResetPassword($token, $errors);
+            return;
+        }
+
+        $success = $this->users->resetPasswordWithToken(
+            hash('sha256', $token),
+            $password
+        );
+
+        if (!$success) {
+            $this->renderResetPassword('', [
+                'jeton' => 'Ce lien est invalide ou a expiré.',
+            ]);
+            return;
+        }
+
+        unset($_SESSION['password_reset_csrf']);
+        $_SESSION['flash_message'] = 'Votre mot de passe a été modifié.';
+        $this->app->redirect('/auth/connexion');
+    }
+
+    private function renderResetPassword(string $token, array $errors): void
+    {
+        $_SESSION['password_reset_csrf'] = bin2hex(random_bytes(32));
+
+        $this->app->render('auth/reset-password', [
+            'token' => $token,
+            'errors' => $errors,
+            'csrfToken' => $_SESSION['password_reset_csrf'],
+        ]);
     }
 }

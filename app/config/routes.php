@@ -47,6 +47,11 @@ $router->group('/', function (Router $router) use ($app, $autoriserRoles) {
 		$router->post('/mot-de-passe', [AuthController::class, 'changePassword']);
 		$router->get('/change-profil', [AuthController::class, 'showChangeProfile']);
 		$router->post('/change-profil', [AuthController::class, 'updateProfile']);
+		$router->get('/mot-de-passe-oublie',[AuthController::class, 'showForgotPassword']);
+		$router->post('/mot-de-passe-oublie',[AuthController::class, 'sendResetLink']);
+		$router->get('/reinitialiser-mot-de-passe',[AuthController::class, 'showResetPassword']);
+		$router->post('/reinitialiser-mot-de-passe',[AuthController::class, 'resetPassword']);
+
 	});
 
 	$router->get('/profil', [AuthController::class, 'showProfile']);

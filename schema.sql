@@ -68,7 +68,9 @@ CREATE TABLE paiements (
     mode TEXT
 );
 
--- Un compte peut être associé à au plus une fiche client.
+
+
+
 CREATE UNIQUE INDEX idx_clients_utilisateur_id
     ON clients(utilisateur_id)
     WHERE utilisateur_id IS NOT NULL;

@@ -32,19 +32,22 @@ class User {
 
             $userId = (int) $this->db->lastInsertId();
             $existingClientStatement = $this->db->prepare(
-                'SELECT id FROM clients WHERE lower(email) = lower(:email) AND utilisateur_id IS NULL AND supprime_le IS NULL ORDER BY id LIMIT 1'
+                'SELECT id FROM clients WHERE lower(trim(email)) = lower(trim(:email)) AND utilisateur_id IS NULL AND supprime_le IS NULL ORDER BY id'
             );
             $existingClientStatement->execute([':email' => $email]);
-            $existingClientId = $existingClientStatement->fetchColumn();
+            $existingClientIds = $existingClientStatement->fetchAll(PDO::FETCH_COLUMN);
 
-            if ($existingClientId !== false) {
+            // Ne pas rattacher le compte à une fiche arbitraire si plusieurs
+            // fiches actives partagent la même adresse e-mail.
+            if (count($existingClientIds) === 1) {
                 $clientStatement = $this->db->prepare(
-                    'UPDATE clients SET utilisateur_id = :utilisateur_id, nom = :nom WHERE id = :id'
+                    'UPDATE clients SET utilisateur_id = :utilisateur_id, nom = :nom, email = :email WHERE id = :id'
                 );
                 $clientStatement->execute([
                     ':utilisateur_id' => $userId,
                     ':nom' => $nom,
-                    ':id' => (int) $existingClientId,
+                    ':email' => $email,
+                    ':id' => (int) $existingClientIds[0],
                 ]);
             } else {
                 $clientStatement = $this->db->prepare(
@@ -68,7 +71,7 @@ class User {
     }
 
     public function findByEmail(string $email): ?array {
-        $statement = $this->db->prepare('SELECT utilisateurs.id,utilisateurs.nom,utilisateurs.email,utilisateurs.mot_de_passe_hash,roles.nom AS role FROM utilisateurs INNER JOIN roles ON utilisateurs.role_id = roles.id WHERE utilisateurs.email = :email LIMIT 1');
+        $statement = $this->db->prepare('SELECT utilisateurs.id,utilisateurs.nom,utilisateurs.email,utilisateurs.mot_de_passe_hash,roles.nom AS role FROM utilisateurs INNER JOIN roles ON utilisateurs.role_id = roles.id WHERE lower(trim(utilisateurs.email)) = lower(trim(:email)) LIMIT 1');
         $statement->execute([':email' => $email]);
         $user = $statement->fetch(PDO::FETCH_ASSOC);
         return $user ?: null;
@@ -90,7 +93,37 @@ class User {
             ':id' => $id,
         ]);
     }
+    public function updateProfil(int $id, string $nom, string $email): void {
+        $this->db->beginTransaction();
 
+        try {
+            $statement = $this->db->prepare(
+                'UPDATE utilisateurs SET nom = :nom, email = :email WHERE id = :id'
+            );
+            $statement->execute([
+                ':nom' => $nom,
+                ':email' => $email,
+                ':id' => $id,
+            ]);
+
+            // Garder la fiche client synchronisée avec le compte de connexion.
+            $clientStatement = $this->db->prepare(
+                'UPDATE clients SET nom = :nom, email = :email WHERE utilisateur_id = :id'
+            );
+            $clientStatement->execute([
+                ':nom' => $nom,
+                ':email' => $email,
+                ':id' => $id,
+            ]);
+
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
+    }
 }
 
 

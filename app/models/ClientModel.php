@@ -17,6 +17,35 @@ class ClientModel
         return $resultats[0] ?? null;
     }
 
+    public static function obtenirUtilisateurIdAssocie(int $clientId): ?int
+    {
+        $db = Flight::db();
+        $resultats = $db->fetchAll(
+            'SELECT utilisateur_id FROM clients WHERE id = :id LIMIT 1',
+            [':id' => $clientId]
+        );
+
+        $utilisateurId = $resultats[0]['utilisateur_id'] ?? null;
+        return $utilisateurId === null ? null : (int) $utilisateurId;
+    }
+
+    public static function emailUtilisateurUtiliseParAutreCompte(int $utilisateurId, string $email): bool
+    {
+        $db = Flight::db();
+        $resultats = $db->fetchAll(
+            'SELECT COUNT(*) AS total
+             FROM utilisateurs
+             WHERE lower(trim(email)) = lower(trim(:email))
+               AND id <> :utilisateur_id',
+            [
+                ':email' => $email,
+                ':utilisateur_id' => $utilisateurId,
+            ]
+        );
+
+        return (int) ($resultats[0]['total'] ?? 0) > 0;
+    }
+
     // Récupérer les clients actifs selon les filtres
     public static function obtenirToutes($filtres)
     {
@@ -99,7 +128,8 @@ class ClientModel
                 clients.id,
                 clients.nom,
                 clients.telephone,
-                clients.email
+                clients.email,
+                clients.utilisateur_id
             FROM clients
             $where
             ORDER BY {$colonnesTri[$tri]} $ordre
@@ -193,12 +223,38 @@ class ClientModel
             AND supprime_le IS NULL
         ";
 
-        return $db->runQuery($sql, [
-            ':nom' => $donnees['nom'],
-            ':telephone' => $donnees['telephone'],
-            ':email' => $donnees['email'],
-            ':id' => $id
-        ]);
+        $db->beginTransaction();
+
+        try {
+            $utilisateurId = self::obtenirUtilisateurIdAssocie((int) $id);
+            $resultat = $db->runQuery($sql, [
+                ':nom' => $donnees['nom'],
+                ':telephone' => $donnees['telephone'],
+                ':email' => $donnees['email'],
+                ':id' => $id
+            ]);
+
+            if ($utilisateurId !== null) {
+                $db->runQuery(
+                    'UPDATE utilisateurs
+                     SET nom = :nom, email = :email
+                     WHERE id = :id',
+                    [
+                        ':nom' => $donnees['nom'],
+                        ':email' => $donnees['email'],
+                        ':id' => $utilisateurId,
+                    ]
+                );
+            }
+
+            $db->commit();
+            return $resultat;
+        } catch (\Throwable $e) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $e;
+        }
     }
 
       public static function aReservationsActives($id)
@@ -231,6 +287,7 @@ class ClientModel
             SET supprime_le = CURRENT_TIMESTAMP
             WHERE id = :id
             AND supprime_le IS NULL
+            AND utilisateur_id IS NULL
         ";
 
         return $db->runQuery($sql, [

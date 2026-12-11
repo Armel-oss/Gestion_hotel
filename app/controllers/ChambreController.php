@@ -4,6 +4,7 @@ namespace app\controllers;
 
 use app\models\ChambreModel;
 use Flight;
+use app\models\AuditLogModel;
 
 class ChambreController
 {
@@ -224,9 +225,70 @@ class ChambreController
         // Effectuer la suppression logique
         ChambreModel::supprimer($id);
 
+        // Enregistrer la suppression dans le journal
+        $utilisateurId = (int) $_SESSION['utilisateur']['id'];
+
+        AuditLogModel::enregistrer(
+            $utilisateurId,
+            'suppression_logique',
+            'chambre',
+            $id,
+            'Suppression logique de la chambre ' . $chambre['numero']
+        );
+
         Flight::redirect('/chambres');
+    }
+    public function supprimerDefinitivementChambre($id)
+    {
+        $id = (int) $id;
 
+        // Vérifier que la chambre existe
+        $chambre = ChambreModel::obtenirPourSuppressionDefinitive($id);
 
+        if ($chambre === null) {
+            Flight::halt(404, 'Chambre introuvable');
+        }
+
+        // Vérifier que la chambre a déjà été supprimée logiquement
+        if ($chambre['supprime_le'] === null) {
+            Flight::halt(
+                400,
+                'La chambre doit d’abord être supprimée logiquement.'
+            );
+        }
+
+        // Conserver l'historique des réservations
+        if (ChambreModel::aDesReservations($id)) {
+            Flight::halt(
+                400,
+                'Impossible de supprimer définitivement cette chambre : des réservations la référencent.'
+            );
+        }
+
+        // Supprimer définitivement la chambre
+        ChambreModel::supprimerDefinitivement($id);
+
+        // Enregistrer l'action dans le journal
+        $utilisateurId = (int) $_SESSION['utilisateur']['id'];
+
+        AuditLogModel::enregistrer(
+            $utilisateurId,
+            'suppression_definitive',
+            'chambre',
+            $id,
+            'Suppression définitive de la chambre ' . $chambre['numero']
+        );
+
+        Flight::redirect('/chambres');
+    }
+    // Afficher les chambres supprimées
+    public function listeChambresSupprimees()
+    {
+        $chambres = ChambreModel::obtenirChambresSupprimees();
+
+        Flight::render('chambres/supprimer', [
+            'chambres' => $chambres
+        ]);
     }
 
 }

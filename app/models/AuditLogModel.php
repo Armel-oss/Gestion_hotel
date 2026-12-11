@@ -2,42 +2,36 @@
 
 namespace app\models;
 
-use PDO;
+use Flight;
 
 class AuditLogModel
 {
-    private PDO $db;
-
-    public function __construct(PDO $db)
-    {
-        $this->db = $db;
-    }
-
-    public function enregistrer(
+    public static function enregistrer(
         ?int $utilisateurId,
         string $action,
         ?string $entite = null,
         ?int $entiteId = null,
         ?string $details = null
     ): void {
+        $db = Flight::db();
 
-        $sql = "INSERT INTO audit_log (
-                    utilisateur_id,
-                    action,
-                    entite,
-                    entite_id,
-                    details
-                ) VALUES (
-                    :utilisateur_id,
-                    :action,
-                    :entite,
-                    :entite_id,
-                    :details
-                )";
+        $sql = "
+            INSERT INTO audit_log (
+                utilisateur_id,
+                action,
+                entite,
+                entite_id,
+                details
+            ) VALUES (
+                :utilisateur_id,
+                :action,
+                :entite,
+                :entite_id,
+                :details
+            )
+        ";
 
-        $stmt = $this->db->prepare($sql);
-
-        $stmt->execute([
+        $db->runQuery($sql, [
             ':utilisateur_id' => $utilisateurId,
             ':action' => $action,
             ':entite' => $entite,

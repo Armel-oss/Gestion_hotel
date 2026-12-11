@@ -246,4 +246,54 @@ class ChambreModel
             ':id' => $id
         ]);
     }
+    // Récupérer une chambre, même si elle est déjà supprimée logiquement
+    public static function obtenirPourSuppressionDefinitive($id)
+    {
+        $db = Flight::db();
+
+        $resultats = $db->fetchAll(
+            "SELECT id, numero, supprime_le FROM chambres WHERE id = :id",
+            [':id' => $id]
+        );
+
+        return empty($resultats) ? null : $resultats[0];
+    }
+
+    // Vérifier si une réservation référence cette chambre
+    public static function aDesReservations($id)
+    {
+        $db = Flight::db();
+
+        $resultats = $db->fetchAll(
+            "SELECT COUNT(*) AS total FROM reservations WHERE chambre_id = :id",
+            [':id' => $id]
+        );
+
+        return (int) $resultats[0]['total'] > 0;
+    }
+
+    // Suppression définitive, uniquement après suppression logique
+    public static function supprimerDefinitivement($id)
+    {
+        $db = Flight::db();
+
+        return $db->runQuery(
+            "DELETE FROM chambres WHERE id = :id AND supprime_le IS NOT NULL",
+            [':id' => $id]
+        );
+    }
+    // Récupérer les chambres supprimées logiquement
+    public static function obtenirChambresSupprimees()
+    {
+        $db = Flight::db();
+
+        $sql = "
+        SELECT id, numero, supprime_le
+        FROM chambres
+        WHERE supprime_le IS NOT NULL
+        ORDER BY supprime_le DESC
+    ";
+
+        return $db->fetchAll($sql);
+    }
 }

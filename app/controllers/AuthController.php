@@ -11,14 +11,12 @@ class AuthController
     private Engine $app;
     private User $users;
 
-    private AuditLogModel $auditLog;
 
 
     public function __construct(Engine $app)
     {
         $this->app = $app;
         $this->users = new User($app->db());
-        $this->auditLog = new AuditLogModel($app->db());
     }
 
     public function register(): void
@@ -106,7 +104,7 @@ class AuthController
         // Adresse e-mail inconnue
         if ($user === null) {
 
-            $this->auditLog->enregistrer(
+            AuditLogModel::enregistrer(
                 null,
                 'connexion_echouee',
                 'utilisateur',
@@ -122,42 +120,25 @@ class AuthController
             ]);
             return;
         }
+        if (!password_verify($motDePasse, $user['mot_de_passe_hash'])) {
+                   // Mot de passe incorrect
+            AuditLogModel::enregistrer(
+                (int) $user['id'],
+                'connexion_echouee',
+                'utilisateur',
+                (int) $user['id'],
+                'Mot de passe incorrect'
+            );
+
+            $this->app->render('auth/login', [
+                'email' => $email,
+                'errors' => [
+                    'mot_de_passe' => 'Mot de passe incorrect.',
+                ],
+            ]);
+            return;
+        }
         // Mot de passe incorrect
-        if (!password_verify($motDePasse, $user['mot_de_passe_hash'])) {
-            $this->auditLog->enregistrer(
-                (int) $user['id'],
-                'connexion_echouee',
-                'utilisateur',
-                (int) $user['id'],
-                'Mot de passe incorrect'
-            );
-
-            $this->app->render('auth/login', [
-                'email' => $email,
-                'errors' => [
-                    'mot_de_passe' => 'Mot de passe incorrect.',
-                ],
-            ]);
-            return;
-        }
-        if (!password_verify($motDePasse, $user['mot_de_passe_hash'])) {
-
-            $this->auditLog->enregistrer(
-                (int) $user['id'],
-                'connexion_echouee',
-                'utilisateur',
-                (int) $user['id'],
-                'Mot de passe incorrect'
-            );
-
-            $this->app->render('auth/login', [
-                'email' => $email,
-                'errors' => [
-                    'mot_de_passe' => 'Mot de passe incorrect.',
-                ],
-            ]);
-            return;
-        }
         $this->startSession();
         session_regenerate_id(true);
         $_SESSION['utilisateur'] = [

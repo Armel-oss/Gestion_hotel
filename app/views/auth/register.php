@@ -1,3 +1,9 @@
+<?php
+$values = isset($values) && is_array($values) ? $values : [];
+$errors = isset($errors) && is_array($errors) ? $errors : [];
+$nomValue = isset($values['nom']) && is_string($values['nom']) ? $values['nom'] : '';
+$emailValue = isset($values['email']) && is_string($values['email']) ? $values['email'] : '';
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -14,6 +20,12 @@
         <h1>Créer un compte</h1>
         <p class="auth-subtitle">Rejoignez notre espace hôtelier.</p>
 
+        <?php if (isset($errors['general'])): ?>
+            <p class="field-error" role="alert">
+                <?= htmlspecialchars($errors['general'], ENT_QUOTES, 'UTF-8') ?>
+            </p>
+        <?php endif; ?>
+
         <form class="auth-form" action="/auth/inscription" method="post">
             <div class="form-field">
                 <label for="nom">Nom</label>
@@ -21,10 +33,18 @@
                     type="text"
                     id="nom"
                     name="nom"
+                    value="<?= htmlspecialchars($nomValue, ENT_QUOTES, 'UTF-8') ?>"
                     placeholder="Votre nom"
                     autocomplete="name"
+                    aria-invalid="<?= isset($errors['nom']) ? 'true' : 'false' ?>"
+                    <?php if (isset($errors['nom'])): ?>aria-describedby="nom-error"<?php endif; ?>
                     required
                 >
+                <?php if (isset($errors['nom'])): ?>
+                    <small class="field-error" id="nom-error" role="alert">
+                        <?= htmlspecialchars($errors['nom'], ENT_QUOTES, 'UTF-8') ?>
+                    </small>
+                <?php endif; ?>
             </div>
 
             <div class="form-field">
@@ -33,10 +53,18 @@
                     type="email"
                     id="email"
                     name="email"
+                    value="<?= htmlspecialchars($emailValue, ENT_QUOTES, 'UTF-8') ?>"
                     placeholder="vous@exemple.com"
                     autocomplete="email"
+                    aria-invalid="<?= isset($errors['email']) ? 'true' : 'false' ?>"
+                    <?php if (isset($errors['email'])): ?>aria-describedby="email-error"<?php endif; ?>
                     required
                 >
+                <?php if (isset($errors['email'])): ?>
+                    <small class="field-error" id="email-error" role="alert">
+                        <?= htmlspecialchars($errors['email'], ENT_QUOTES, 'UTF-8') ?>
+                    </small>
+                <?php endif; ?>
             </div>
 
             <div class="form-field">
@@ -49,6 +77,8 @@
                         autocomplete="new-password"
                         minlength="8"
                         data-password-input
+                        aria-invalid="<?= isset($errors['mot_de_passe']) ? 'true' : 'false' ?>"
+                        <?php if (isset($errors['mot_de_passe'])): ?>aria-describedby="mot-de-passe-error"<?php endif; ?>
                         required
                     >
                     <button class="password-toggle" type="button" data-password-toggle="mot_de_passe" aria-label="Afficher le mot de passe" aria-pressed="false" title="Afficher le mot de passe">
@@ -61,6 +91,11 @@
                         </svg>
                     </button>
                 </div>
+                <?php if (isset($errors['mot_de_passe'])): ?>
+                    <small class="field-error" id="mot-de-passe-error" role="alert">
+                        <?= htmlspecialchars($errors['mot_de_passe'], ENT_QUOTES, 'UTF-8') ?>
+                    </small>
+                <?php endif; ?>
             </div>
 
             <button class="auth-submit" type="submit">S’inscrire</button>

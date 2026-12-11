@@ -3,6 +3,8 @@ $emailValue = isset($email) && is_string($email) ? $email : '';
 $errors = isset($errors) && is_array($errors) ? $errors : [];
 $emailError = $errors['email'] ?? null;
 $passwordError = $errors['mot_de_passe'] ?? null;
+$generalError = $errors['general'] ?? null;
+$message = isset($message) && is_string($message) ? $message : null;
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -20,6 +22,14 @@ $passwordError = $errors['mot_de_passe'] ?? null;
         <h1>Connexion</h1>
         <p class="auth-subtitle">Connectez-vous à votre compte.</p>
 
+        <?php if ($message): ?>
+            <p role="status"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>
+        <?php endif; ?>
+        <?php if ($generalError): ?>
+            <p class="field-error" role="alert">
+                <?= htmlspecialchars($generalError, ENT_QUOTES, 'UTF-8') ?>
+            </p>
+        <?php endif; ?>
 
         <form id="login-form" class="auth-form"  action="/auth/connexion" method="post">
             <div class="form-field">
@@ -28,7 +38,7 @@ $passwordError = $errors['mot_de_passe'] ?? null;
                     type="email"
                     id="email"
                     name="email"
-                    value="admin@example.test"
+                    value="<?= htmlspecialchars($emailValue, ENT_QUOTES, 'UTF-8') ?>"
                     placeholder="vous@exemple.com"
                     autocomplete="email"
                     aria-invalid="<?= $emailError ? 'true' : 'false' ?>"
@@ -49,7 +59,6 @@ $passwordError = $errors['mot_de_passe'] ?? null;
                         type="password"
                         id="mot_de_passe"
                         name="mot_de_passe"
-                        value="12345678"
                         autocomplete="current-password"
                         data-password-input
                         aria-invalid="<?= $passwordError ? 'true' : 'false' ?>"

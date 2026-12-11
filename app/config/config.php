@@ -78,6 +78,16 @@ return [
 		'file_path' => __DIR__ . '/../database/hotel.sqlite',
 	],
 
+	'app_url' => 'http://localhost:8000',
+	'mail' => [
+	    'host'       => 'smtp.gmail.com',
+    	'port'       => 587,
+    	'username'   => 'vohitriniavotommy@gmail.com',
+	    'password' => getenv('laft rwzf uzmm cxwt'),
+	    'from_email' => 'vohitriniavotommy@gmail.com',
+	    'from_name' => 'Gestion Hotel',
+	],
+
 	// Google OAuth Credentials
 	// 'google_oauth' => [
 	//     'client_id'     => 'your_client_id',     // Google API client ID

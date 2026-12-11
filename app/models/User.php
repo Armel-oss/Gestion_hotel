@@ -124,7 +124,89 @@ class User {
             throw $e;
         }
     }
+    public function createResetToken(int $userId, string $tokenHash): void
+    {
+        $delete = $this->db->prepare(
+            'DELETE FROM jetons_reinitialisation WHERE utilisateur_id = :id'
+        );
+        $delete->execute([':id' => $userId]);
+
+        $insert = $this->db->prepare(
+            "INSERT INTO jetons_reinitialisation
+                (utilisateur_id, jeton_hash, expire_le)
+             VALUES (:id, :hash, datetime('now', '+1 hour'))"
+        );
+        $insert->execute([
+            ':id' => $userId,
+            ':hash' => $tokenHash,
+        ]);
+    }
+
+    public function isValidResetToken(string $tokenHash): bool
+    {
+        $query = $this->db->prepare(
+            "SELECT 1
+             FROM jetons_reinitialisation
+             WHERE jeton_hash = :hash
+               AND expire_le > datetime('now')
+             LIMIT 1"
+        );
+        $query->execute([':hash' => $tokenHash]);
+
+        return $query->fetchColumn() !== false;
+    }
+
+    public function deleteResetToken(string $tokenHash): void
+    {
+        $query = $this->db->prepare(
+            'DELETE FROM jetons_reinitialisation WHERE jeton_hash = :hash'
+        );
+        $query->execute([':hash' => $tokenHash]);
+    }
+
+    public function resetPasswordWithToken(
+        string $tokenHash,
+        string $newPassword
+    ): bool {
+        $this->db->beginTransaction();
+
+        try {
+            $query = $this->db->prepare(
+                "SELECT utilisateur_id
+                 FROM jetons_reinitialisation
+                 WHERE jeton_hash = :hash
+                   AND expire_le > datetime('now')
+                 LIMIT 1"
+            );
+            $query->execute([':hash' => $tokenHash]);
+            $userId = $query->fetchColumn();
+
+            if ($userId === false) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            $update = $this->db->prepare(
+                'UPDATE utilisateurs
+                 SET mot_de_passe_hash = :password
+                 WHERE id = :id'
+            );
+            $update->execute([
+                ':password' => password_hash($newPassword, PASSWORD_DEFAULT),
+                ':id' => (int) $userId,
+            ]);
+
+            $this->deleteResetToken($tokenHash);
+            $this->db->commit();
+
+            return true;
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+
+            throw $e;
+        }
+    }
 }
-
-
 ?>

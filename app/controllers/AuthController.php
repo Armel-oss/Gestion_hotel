@@ -209,6 +209,113 @@ class AuthController
         ]);
     }
 
+    public function showChangeProfile(): void
+    {
+        $this->startSession();
+        $sessionUser = $_SESSION['utilisateur'] ?? null;
+
+        if (!is_array($sessionUser) || !isset($sessionUser['id'])) {
+            $this->app->redirect('/auth/connexion');
+            return;
+        }
+
+        $user = $this->users->findById((int) $sessionUser['id']);
+        if ($user === null) {
+            $this->app->redirect('/auth/connexion');
+            return;
+        }
+
+        $this->rendreFormulaireProfil([
+            'nom' => $user['nom'],
+            'email' => $user['email'],
+        ], []);
+    }
+
+    public function updateProfile(): void
+    {
+        $this->startSession();
+        $sessionUser = $_SESSION['utilisateur'] ?? null;
+
+        if (!is_array($sessionUser) || !isset($sessionUser['id'])) {
+            $this->app->redirect('/auth/connexion');
+            return;
+        }
+
+        $userId = (int) $sessionUser['id'];
+        $user = $this->users->findById($userId);
+        if ($user === null) {
+            $this->app->redirect('/auth/connexion');
+            return;
+        }
+
+        $data = \Flight::request()->data->getData();
+        $nomInput = $data['nom'] ?? '';
+        $emailInput = $data['email'] ?? '';
+        $submittedToken = $data['csrf_token'] ?? '';
+        $nom = is_string($nomInput) ? trim($nomInput) : '';
+        $email = is_string($emailInput) ? strtolower(trim($emailInput)) : '';
+        $errors = [];
+
+        $sessionToken = $_SESSION['profile_csrf_token'] ?? '';
+        if (
+            !is_string($submittedToken)
+            || !is_string($sessionToken)
+            || $sessionToken === ''
+            || !hash_equals($sessionToken, $submittedToken)
+        ) {
+            $errors['general'] = 'Le formulaire a expiré. Veuillez réessayer.';
+        }
+
+        if ($nom === '') {
+            $errors['nom'] = 'Le nom est obligatoire.';
+        }
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors['email'] = 'Veuillez saisir une adresse e-mail valide.';
+        } else {
+            $existingUser = $this->users->findByEmail($email);
+            if ($existingUser !== null && (int) $existingUser['id'] !== $userId) {
+                $errors['email'] = 'Cette adresse e-mail est déjà utilisée.';
+            }
+        }
+
+        if ($errors !== []) {
+            $this->rendreFormulaireProfil([
+                'nom' => $nom,
+                'email' => $email,
+            ], $errors);
+            return;
+        }
+
+        try {
+            $this->users->updateProfil($userId, $nom, $email);
+        } catch (\Throwable $e) {
+            $this->rendreFormulaireProfil([
+                'nom' => $nom,
+                'email' => $email,
+            ], [
+                'general' => 'La mise à jour du profil a échoué. Vérifiez que cette adresse e-mail est disponible.',
+            ]);
+            return;
+        }
+
+        $_SESSION['utilisateur']['nom'] = $nom;
+        $_SESSION['utilisateur']['email'] = $email;
+        unset($_SESSION['profile_csrf_token']);
+        $_SESSION['flash_message'] = 'Votre profil a été modifié.';
+        $this->app->redirect('/profil');
+    }
+
+    private function rendreFormulaireProfil(array $values, array $errors): void
+    {
+        $_SESSION['profile_csrf_token'] = bin2hex(random_bytes(32));
+        $this->app->render('auth/change-profil', [
+            'values' => $values,
+            'errors' => $errors,
+            'csrfToken' => $_SESSION['profile_csrf_token'],
+        ]);
+    }
+
     public function showChangePassword(): void
     {
         $this->startSession();

@@ -45,6 +45,8 @@ $router->group('/', function (Router $router) use ($app, $autoriserRoles) {
 		$router->post('/deconnexion', [AuthController::class, 'logout']);
 		$router->get('/mot-de-passe', [AuthController::class, 'showChangePassword']);
 		$router->post('/mot-de-passe', [AuthController::class, 'changePassword']);
+		$router->get('/change-profil', [AuthController::class, 'showChangeProfile']);
+		$router->post('/change-profil', [AuthController::class, 'updateProfile']);
 	});
 
 	$router->get('/profil', [AuthController::class, 'showProfile']);

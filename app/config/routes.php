@@ -121,6 +121,7 @@ $router->group('/', function (Router $router) use ($app, $autoriserRoles) {
 
 	$router->group('/admin', function (Router $router) {
 		$router->get('/dashboard', [DashboardController::class, 'index']);
+		$router->get('/journal', [AuditController::class, 'index']);
 	}, [$autoriserRoles(['admin'])]);
 
 	$router->group('/receptionniste', function (Router $router) {

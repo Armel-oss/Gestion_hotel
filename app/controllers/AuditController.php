@@ -9,28 +9,24 @@ class AuditController
 {
     public function index()
     {
-        // Récupérer la page demandée
-        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $filtres = [
+            'action' => trim((string) ($_GET['action'] ?? '')),
+            'utilisateur' => trim((string) ($_GET['utilisateur'] ?? '')),
+            'date_debut' => trim((string) ($_GET['date_debut'] ?? '')),
+            'date_fin' => trim((string) ($_GET['date_fin'] ?? '')),
+            'page' => max(1, (int) ($_GET['page'] ?? 1)),
+        ];
 
-        // Nombre de journaux par page
-        $limite = 10;
+        foreach (['date_debut', 'date_fin'] as $champDate) {
+            if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $filtres[$champDate])) {
+                $filtres[$champDate] = '';
+            }
+        }
 
-        // Calculer le décalage
-        $decalage = ($page - 1) * $limite;
+        $resultats = AuditLogModel::obtenirToutes($filtres);
 
-        // Récupérer les journaux
-        $journaux = AuditLogModel::obtenirJournaux($limite, $decalage);
-
-        // Compter le nombre total de journaux
-        $total = AuditLogModel::compterJournaux();
-
-        // Calculer le nombre total de pages
-        $pages = max(1, (int) ceil($total / $limite));
-
-        Flight::render('admin/journal', [
-            'journaux' => $journaux,
-            'pageActuelle' => $page,
-            'pages' => $pages
-        ]);
+        Flight::render('admin/journal', array_merge($resultats, [
+            'filtres' => $filtres,
+        ]));
     }
 }

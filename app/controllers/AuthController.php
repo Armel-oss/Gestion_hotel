@@ -127,7 +127,7 @@ class AuthController
                 'connexion_echouee',
                 'utilisateur',
                 (int) $user['id'],
-                'Mot de passe incorrect'
+                'Échec d’authentification'
             );
 
             $this->app->render('auth/login', [

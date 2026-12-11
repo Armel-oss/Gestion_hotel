@@ -78,14 +78,14 @@ return [
 		'file_path' => __DIR__ . '/../database/hotel.sqlite',
 	],
 
-	'app_url' => 'http://localhost:8000',
+	'app_url' => $_ENV['APP_URL'] ?? 'http://localhost:8000',
 	'mail' => [
-	    'host'       => 'smtp.gmail.com',
-    	'port'       => 587,
-    	'username'   => 'vohitriniavotommy@gmail.com',
-	    'password' => getenv('laft rwzf uzmm cxwt'),
-	    'from_email' => 'vohitriniavotommy@gmail.com',
-	    'from_name' => 'Gestion Hotel',
+	    'host' => $_ENV['MAIL_HOST'] ?? '',
+	    'port' => (int) ($_ENV['MAIL_PORT'] ?? 2525),
+	    'username' => $_ENV['MAIL_USERNAME'] ?? '',
+	    'password' => $_ENV['MAIL_PASSWORD'] ?? '',
+	    'from_email' => $_ENV['MAIL_FROM_EMAIL'] ?? '',
+	    'from_name' => $_ENV['MAIL_FROM_NAME'] ?? 'Gestion Hotel',
 	],
 
 	// Google OAuth Credentials

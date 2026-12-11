@@ -39,4 +39,40 @@ class AuditLogModel
             ':details' => $details
         ]);
     }
+public static function obtenirJournaux(int $limite, int $decalage): array
+{
+    $db = Flight::db();
+
+    $sql = "
+        SELECT
+            audit_log.id,
+            audit_log.utilisateur_id,
+            utilisateurs.nom AS utilisateur,
+            audit_log.action,
+            audit_log.entite,
+            audit_log.entite_id,
+            audit_log.details,
+            audit_log.date_action
+        FROM audit_log
+        LEFT JOIN utilisateurs
+            ON audit_log.utilisateur_id = utilisateurs.id
+        ORDER BY audit_log.date_action DESC
+        LIMIT :limite OFFSET :decalage
+    ";
+
+    return $db->fetchAll($sql, [
+        ':limite' => $limite,
+        ':decalage' => $decalage
+    ]);
+}
+public static function compterJournaux(): int
+{
+    $db = Flight::db();
+
+    $resultat = $db->fetchAll(
+        "SELECT COUNT(*) AS total FROM audit_log"
+    );
+
+    return (int) $resultat[0]['total'];
+}
 }

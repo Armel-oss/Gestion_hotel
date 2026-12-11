@@ -27,52 +27,56 @@ class AuthController
     {
         $data = \Flight::request()->data->getData();
 
-        $nom = $data['nom'] ?? null;
-        $email = $data['email'] ?? null;
-        $motDePasse = $data['mot_de_passe'] ?? null;
+        $nomInput = $data['nom'] ?? '';
+        $emailInput = $data['email'] ?? '';
+        $passwordInput = $data['mot_de_passe'] ?? '';
 
-        if (
-            !is_string($nom) ||
-            !is_string($email) ||
-            !is_string($motDePasse)
-        ) {
-            $this->app->json(['erreur' => 'Données invalides.'], 400);
-            return;
+        $nom = is_string($nomInput) ? trim($nomInput) : '';
+        $email = is_string($emailInput)
+            ? strtolower(trim($emailInput))
+            : '';
+        $motDePasse = is_string($passwordInput) ? $passwordInput : '';
+        $errors = [];
+
+        if ($nom === '') {
+            $errors['nom'] = 'Veuillez saisir votre nom.';
         }
 
-        $nom = trim($nom);
-        $email = strtolower(trim($email));
-
-        if ($nom === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $this->app->json(
-                ['erreur' => 'Le nom ou l’adresse e-mail est invalide.'],
-                400
-            );
-            return;
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors['email'] = 'Veuillez saisir une adresse e-mail valide.';
+        } elseif ($this->users->findByEmail($email) !== null) {
+            $errors['email'] = 'Cette adresse e-mail est déjà utilisée.';
         }
 
         if (strlen($motDePasse) < 8) {
-            $this->app->json(
-                ['erreur' => 'Le mot de passe doit contenir au moins 8 caractères.'],
-                400
-            );
+            $errors['mot_de_passe'] =
+                'Le mot de passe doit contenir au moins 8 caractères.';
+        }
+
+        if ($errors !== []) {
+            $this->app->render('auth/register', [
+                'values' => ['nom' => $nom, 'email' => $email],
+                'errors' => $errors,
+            ]);
             return;
         }
 
-        if ($this->users->findByEmail($email) !== null) {
-            $this->app->json(
-                ['erreur' => 'Cette adresse e-mail est déjà utilisée.'],
-                409
-            );
+        try {
+            $this->users->createUser($nom, $email, $motDePasse);
+        } catch (\Throwable $e) {
+            error_log('Échec de la création du compte : ' . $e->getMessage());
+            $this->app->render('auth/register', [
+                'values' => ['nom' => $nom, 'email' => $email],
+                'errors' => [
+                    'general' => 'La création du compte a échoué. Veuillez réessayer.',
+                ],
+            ]);
             return;
         }
 
-        $userId = $this->users->createUser($nom, $email, $motDePasse);
-
-        $this->app->json([
-            'message' => 'Compte créé.',
-            'utilisateur_id' => $userId,
-        ], 201);
+        $this->startSession();
+        $_SESSION['flash_message'] = 'Votre compte a été créé. Vous pouvez vous connecter.';
+        $this->app->redirect('/auth/connexion');
     }
 
     public function login(): void
@@ -141,7 +145,13 @@ class AuthController
                 $destination = '/client';
                 break;
             default:
-                $this->app->json(['erreur' => 'Rôle utilisateur inconnu.'], 500);
+                unset($_SESSION['utilisateur']);
+                $this->app->render('auth/login', [
+                    'email' => $email,
+                    'errors' => [
+                        'general' => 'Le rôle de ce compte n’est pas reconnu. Contactez un administrateur.',
+                    ],
+                ]);
                 return;
         }
         $this->app->redirect($destination);
@@ -164,12 +174,22 @@ class AuthController
     public function showRegister(): void
     {
         $this->startSession();
-        $this->app->render('auth/register');
+        $this->app->render('auth/register', [
+            'values' => ['nom' => '', 'email' => ''],
+            'errors' => [],
+        ]);
     }
     public function showLogin(): void
     {
         $this->startSession();
-        $this->app->render('auth/login');
+        $message = $_SESSION['flash_message'] ?? null;
+        unset($_SESSION['flash_message']);
+
+        $this->app->render('auth/login', [
+            'email' => '',
+            'errors' => [],
+            'message' => $message,
+        ]);
     }
     public function logout(): void
     {

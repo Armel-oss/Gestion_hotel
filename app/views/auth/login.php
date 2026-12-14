@@ -38,7 +38,7 @@ $message = isset($message) && is_string($message) ? $message : null;
                     type="email"
                     id="email"
                     name="email"
-                    value="<?= htmlspecialchars($emailValue, ENT_QUOTES, 'UTF-8') ?>"
+                    value="admin@example.test"
                     placeholder="vous@exemple.com"
                     autocomplete="email"
                     aria-invalid="<?= $emailError ? 'true' : 'false' ?>"
@@ -61,6 +61,7 @@ $message = isset($message) && is_string($message) ? $message : null;
                         name="mot_de_passe"
                         autocomplete="current-password"
                         data-password-input
+                        value="12345678"
                         aria-invalid="<?= $passwordError ? 'true' : 'false' ?>"
                         <?php if ($passwordError): ?>aria-describedby="password-error"<?php endif; ?>
                         required

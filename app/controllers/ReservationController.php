@@ -179,6 +179,25 @@ class ReservationController
         }
 
         $donnees = $this->recupererDonnees();
+        if ($reservation['statut'] !== $donnees['statut']) {
+            if (
+                !$this->transitionStatutAutorisee(
+                    $reservation['statut'],
+                    $donnees['statut']
+                )
+            ) {
+                Flight::render('reservations/formulaire', [
+                    'reservation' => $donnees,
+                    'clients' => ReservationModel::obtenirClients(),
+                    'chambres' => ReservationModel::obtenirChambres(),
+                    'erreurs' => [
+                        "Vous n'êtes pas autorisé à effectuer ce changement de statut."
+                    ],
+                    'action' => '/reservations/' . (int) $id . '/modifier'
+                ]);
+                return;
+            }
+        }
         $erreurs = $this->validerDonnees($donnees, (int) $id);
 
         if (!empty($erreurs)) {
@@ -396,4 +415,25 @@ class ReservationController
         Flight::redirect('/reservations');
     }
 
+    private function transitionStatutAutorisee(string $ancienStatut, string $nouveauStatut): bool
+    {
+        $role = $_SESSION['utilisateur']['role'] ?? null;
+
+        if ($role !== 'admin' && $role !== 'receptionniste') {
+            return false;
+        }
+
+        $transitions = [
+            'en_attente' => ['confirmee', 'annulee'],
+            'confirmee' => ['annulee', 'terminee'],
+            'annulee' => [],
+            'terminee' => []
+        ];
+
+        if (!isset($transitions[$ancienStatut])) {
+            return false;
+        }
+
+        return in_array($nouveauStatut, $transitions[$ancienStatut], true);
+    }
 }

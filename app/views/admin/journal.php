@@ -56,7 +56,7 @@ $parametresPagination = array_filter([
             </label>
 
             <label for="journal-date-debut">
-                Du
+                
                 <input
                     id="journal-date-debut"
                     name="date_debut"

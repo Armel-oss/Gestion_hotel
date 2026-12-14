@@ -72,9 +72,12 @@ class ReservationController
 
         $paiements = ReservationModel::obtenirPaiements((int) $id);
 
+        $historiqueStatuts = ReservationModel::obtenirHistoriqueStatuts((int) $id);
+
         Flight::render('reservations/detail', [
             'reservation' => $reservation,
             'paiements' => $paiements,
+            'historiqueStatuts' => $historiqueStatuts,
             'clientReservation' => false,
         ]);
     }
@@ -82,11 +85,13 @@ class ReservationController
     public function detailClient($id)
     {
         $client = $this->obtenirClientConnecte();
+
         if ($client === null) {
             return;
         }
 
         $reservation = ReservationModel::obtenirParId((int) $id, (int) $client['id']);
+
         if ($reservation === null) {
             Flight::halt(404, 'Réservation introuvable');
             return;
@@ -95,6 +100,7 @@ class ReservationController
         Flight::render('reservations/detail', [
             'reservation' => $reservation,
             'paiements' => ReservationModel::obtenirPaiements((int) $id),
+            'historiqueStatuts' => ReservationModel::obtenirHistoriqueStatuts((int) $id),
             'clientReservation' => true,
         ]);
     }

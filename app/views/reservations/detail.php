@@ -56,11 +56,6 @@ $baseReservations = $clientReservation ? '/client/reservations' : '/reservations
         <?php endif; ?>
     </p>
 
-    <p>Type : <?= htmlspecialchars($reservation['type_chambre']) ?></p>
-    <p>Prix par nuit : <?= number_format($reservation['prix'], 0, ',', ' ') ?> Ar</p>
-
-    <hr>
-
     <h2>Historique des paiements</h2>
 
     <?php if (empty($paiements)): ?>
@@ -88,6 +83,36 @@ $baseReservations = $clientReservation ? '/client/reservations' : '/reservations
 
     <?php endif; ?>
 
+    <hr>
+
+    <h2>Historique des changements de statut</h2>
+
+    <?php if (empty($historiqueStatuts)): ?>
+
+        <p>Aucun changement de statut enregistré.</p>
+
+    <?php else: ?>
+
+        <table border="1" cellpadding="8">
+            <tr>
+                <th>Ancien statut</th>
+                <th>Nouveau statut</th>
+                <th>Utilisateur</th>
+                <th>Date du changement</th>
+            </tr>
+
+            <?php foreach ($historiqueStatuts as $historique): ?>
+                <tr>
+                    <td><?= htmlspecialchars($historique['ancien_statut'] ?? 'Création') ?></td>
+                    <td><?= htmlspecialchars($historique['nouveau_statut']) ?></td>
+                    <td><?= htmlspecialchars($historique['utilisateur'] ?? 'Inconnu') ?></td>
+                    <td><?= htmlspecialchars($historique['date_changement']) ?></td>
+                </tr>
+            <?php endforeach; ?>
+
+        </table>
+
+    <?php endif; ?>
     <br>
 
     <a class="back-button" href="<?= $baseReservations ?>">Retour à mes réservations</a>

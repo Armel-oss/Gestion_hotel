@@ -290,5 +290,30 @@ class ChambreController
             'chambres' => $chambres
         ]);
     }
+    // Restaurer une chambre
+    public function restaurerChambre($id)
+    {
+        $id = (int) $id;
+
+        $chambre = ChambreModel::obtenirPourSuppressionDefinitive($id);
+
+        if ($chambre === null || $chambre['supprime_le'] === null) {
+            Flight::halt(404, 'Chambre supprimée introuvable.');
+        }
+
+        ChambreModel::restaurer($id);
+
+        $utilisateurId = (int) $_SESSION['utilisateur']['id'];
+
+        AuditLogModel::enregistrer(
+            $utilisateurId,
+            'restauration',
+            'chambre',
+            $id,
+            'Restauration de la chambre ' . $chambre['numero']
+        );
+
+        Flight::redirect('/chambres/supprimees');
+    }
 
 }

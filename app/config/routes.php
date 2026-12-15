@@ -73,7 +73,8 @@ $router->group('/', function (Router $router) use ($app, $autoriserRoles) {
 			$router->post('/@id/modifier', [ChambreController::class, 'modifier']);
 			$router->post('/@id/supprimer', [ChambreController::class, 'supprimerLogiqueChambre']);
 			$router->post('/@id/supprimer-definitivement',[ChambreController::class, 'supprimerDefinitivementChambre']);
-			$router->get('/admin/chambres-supprimees',[ChambreController::class, 'listeChambresSupprimees']);
+			$router->get('/supprimees',[ChambreController::class, 'listeChambresSupprimees']);
+			$router->post('/@id:[0-9]+/restaurer', [ChambreController::class, 'restaurerChambre']);
 			$router->get('/journal', [AuditController::class, 'index']);
 		}, [$autoriserRoles(['admin'])]);
 

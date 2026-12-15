@@ -296,4 +296,20 @@ class ChambreModel
 
         return $db->fetchAll($sql);
     }
+    // Restaurer une chambre supprimée logiquement
+    public static function restaurer($id)
+    {
+        $db = Flight::db();
+
+        $sql = "
+        UPDATE chambres
+        SET supprime_le = NULL
+        WHERE id = :id
+        AND supprime_le IS NOT NULL
+    ";
+
+        return $db->runQuery($sql, [
+            ':id' => $id
+        ]);
+    }
 }

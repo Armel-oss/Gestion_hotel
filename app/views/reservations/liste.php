@@ -1,5 +1,4 @@
 <?php
-var_dump($_SESSION['utilisateur']);
 
 $role = $_SESSION['utilisateur']['role'] ?? null;
 $estAdmin = $role === 'admin';

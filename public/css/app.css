@@ -181,6 +181,18 @@ a:hover {
     margin: 0;
 }
 
+.network-error {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    padding: 14px 24px;
+    color: #7f1d1d;
+    background: #fee2e2;
+    border-bottom: 1px solid #fecaca;
+    text-align: center;
+    font-weight: 600;
+}
+
 .page-content {
     width: min(100% - 48px, 1160px);
     margin: 42px auto 64px;

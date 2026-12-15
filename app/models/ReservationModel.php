@@ -266,23 +266,32 @@ class ReservationModel
     }
 
     // Modifier une réservation active
+    // Modifier une réservation active
+// Modifier une réservation active
     public static function modifier($id, $donnees)
     {
         $db = Flight::db();
 
-        $sql = "
-            UPDATE reservations
-            SET
-                client_id = :client_id,
-                chambre_id = :chambre_id,
-                date_arrivee = :date_arrivee,
-                date_depart = :date_depart,
-                statut = :statut
-            WHERE id = :id
-            AND supprime_le IS NULL
-        ";
+        // Récupérer l'ancienne réservation avant modification
+        $ancienneReservation = self::obtenirParId((int) $id);
 
-        return $db->runQuery($sql, [
+        if ($ancienneReservation === null) {
+            return false;
+        }
+
+        $sql = "
+        UPDATE reservations
+        SET
+            client_id = :client_id,
+            chambre_id = :chambre_id,
+            date_arrivee = :date_arrivee,
+            date_depart = :date_depart,
+            statut = :statut
+        WHERE id = :id
+        AND supprime_le IS NULL
+    ";
+
+        $resultat = $db->runQuery($sql, [
             ':client_id' => $donnees['client_id'],
             ':chambre_id' => $donnees['chambre_id'],
             ':date_arrivee' => $donnees['date_arrivee'],
@@ -290,6 +299,21 @@ class ReservationModel
             ':statut' => $donnees['statut'],
             ':id' => $id
         ]);
+
+        // Enregistrer uniquement si le statut a changé
+        if ($ancienneReservation['statut'] !== $donnees['statut']) {
+
+            $utilisateurId = $_SESSION['utilisateur']['id'] ?? null;
+
+            self::enregistrerHistoriqueStatut(
+                (int) $id,
+                $ancienneReservation['statut'],
+                $donnees['statut'],
+                $utilisateurId !== null ? (int) $utilisateurId : null
+            );
+        }
+
+        return $resultat;
     }
 
     // Vérifier si une chambre est disponible
@@ -337,6 +361,57 @@ class ReservationModel
 
         return $db->runQuery($sql, [
             ':id' => $id
+        ]);
+    }
+    public static function enregistrerHistoriqueStatut(
+        int $reservationId,
+        ?string $ancienStatut,
+        string $nouveauStatut,
+        ?int $utilisateurId
+    ): void {
+        $db = Flight::db();
+
+        $sql = "
+        INSERT INTO historique_statuts_reservation (
+            reservation_id,
+            ancien_statut,
+            nouveau_statut,
+            utilisateur_id
+        ) VALUES (
+            :reservation_id,
+            :ancien_statut,
+            :nouveau_statut,
+            :utilisateur_id
+        )
+    ";
+
+        $db->runQuery($sql, [
+            ':reservation_id' => $reservationId,
+            ':ancien_statut' => $ancienStatut,
+            ':nouveau_statut' => $nouveauStatut,
+            ':utilisateur_id' => $utilisateurId
+        ]);
+    }
+
+    public static function obtenirHistoriqueStatuts($reservationId): array
+    {
+        $db = Flight::db();
+
+        $sql = "
+        SELECT
+            h.ancien_statut,
+            h.nouveau_statut,
+            h.date_changement,
+            u.nom AS utilisateur
+        FROM historique_statuts_reservation h
+        LEFT JOIN utilisateurs u
+            ON h.utilisateur_id = u.id
+        WHERE h.reservation_id = :reservation_id
+        ORDER BY h.date_changement ASC, h.id ASC
+    ";
+
+        return $db->fetchAll($sql, [
+            ':reservation_id' => $reservationId
         ]);
     }
 }

@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Chambres supprimées</title>
     <link rel="stylesheet" href="/css/app.css">
 </head>
+
 <body>
     <?php include __DIR__ . '/../partials/header.php'; ?>
 
@@ -39,11 +41,15 @@
                                 <td><?= htmlspecialchars((string) $chambre['numero'], ENT_QUOTES, 'UTF-8') ?></td>
                                 <td><?= htmlspecialchars((string) $chambre['supprime_le'], ENT_QUOTES, 'UTF-8') ?></td>
                                 <td>
-                                    <form
-                                        class="inline-form"
-                                        method="post"
-                                        action="/chambres/<?= (int) $chambre['id'] ?>/supprimer-definitivement"
-                                    >
+                                    <form class="inline-form" method="post"
+                                        action="/chambres/<?= (int) $chambre['id'] ?>/restaurer">
+                                        <button class="button-secondary" type="submit">
+                                            Restaurer
+                                        </button>
+                                    </form>
+
+                                    <form class="inline-form" method="post"
+                                        action="/chambres/<?= (int) $chambre['id'] ?>/supprimer-definitivement">
                                         <button class="button-danger" type="submit">
                                             Supprimer définitivement
                                         </button>
@@ -59,4 +65,5 @@
 
     <?php include __DIR__ . '/../partials/footer.php'; ?>
 </body>
+
 </html>

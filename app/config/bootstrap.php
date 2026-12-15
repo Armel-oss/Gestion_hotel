@@ -60,6 +60,18 @@ require('routes.php');
 // Load the versioned API endpoints before Flight starts handling requests.
 require(__DIR__ . $ds . '..' . $ds . 'api' . $ds . 'routes.php');
 
+// Charger la classe de réponses API
+require_once(__DIR__ . $ds . '..' . $ds . 'api' . $ds . 'Reponse.php');
+
+// Gestion des routes inexistantes
+Flight::map('notFound', function () {
+    if (str_starts_with(Flight::request()->url, '/api')) {
+        Reponse::erreur('Route introuvable', 404);
+    } else {
+        Flight::json(['erreur' => 'Page introuvable'], 404);
+    }
+});
+
 // At this point, your app should have all the instructions it needs and it'll
 // "start" processing everything. This is where the magic happens.
 $app->start();

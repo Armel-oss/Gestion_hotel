@@ -12,10 +12,10 @@ class ControllerV1
 {
     protected Engine $app;
 
-	public function __construct(Engine $app)
-	{
-		$this->app = $app;
-	}
+    public function __construct(Engine $app)
+    {
+        $this->app = $app;
+    }
 
     public static function lister(): void
     {
@@ -39,10 +39,12 @@ class ControllerV1
             Reponse::erreur('Corps JSON invalide', 400);
             return;
         }
+        $erreurs = ReservationModel::valider($donnees);
+        // array key parce que c'est une tableau associatif
+        if (!empty($erreurs)) {
+            $champ = array_key_first($erreurs);
 
-        $erreur = self::validerDonnees($donnees);
-        if ($erreur !== null) {
-            Reponse::erreur($erreur, 400);
+            Reponse::erreur($champ . ' : ' . $erreurs[$champ], 400);
             return;
         }
 
@@ -75,9 +77,12 @@ class ControllerV1
             return;
         }
 
-        $erreur = self::validerDonnees($donnees, $id);
-        if ($erreur !== null) {
-            Reponse::erreur($erreur, 400);
+        $erreurs = ReservationModel::valider($donnees, $id);
+
+        if (!empty($erreurs)) {
+            $champ = array_key_first($erreurs);
+
+            Reponse::erreur($champ . ' : ' . $erreurs[$champ], 400);
             return;
         }
 
@@ -108,71 +113,5 @@ class ControllerV1
         Flight::json(['message' => 'Réservation supprimée avec succès']);
     }
 
-    private static function validerDonnees(array $donnees, ?int $reservationId = null): ?string
-    {
-        foreach (['client_id', 'chambre_id'] as $champ) {
-            if (!isset($donnees[$champ]) || filter_var($donnees[$champ], FILTER_VALIDATE_INT) === false || (int) $donnees[$champ] < 1) {
-                return "Le champ $champ doit être un identifiant valide.";
-            }
-            $donnees[$champ] = (int) $donnees[$champ];
-        }
-
-        foreach (['date_arrivee', 'date_depart'] as $champ) {
-            if (!isset($donnees[$champ]) || !is_string($donnees[$champ])) {
-                return "Le champ $champ est obligatoire.";
-            }
-        }
-
-        $arrivee = \DateTime::createFromFormat('!Y-m-d', $donnees['date_arrivee']);
-        $depart = \DateTime::createFromFormat('!Y-m-d', $donnees['date_depart']);
-        if (
-            $arrivee === false || $depart === false
-            || $arrivee->format('Y-m-d') !== $donnees['date_arrivee']
-            || $depart->format('Y-m-d') !== $donnees['date_depart']
-            || $depart <= $arrivee
-        ) {
-            return 'Les dates de la réservation sont invalides.';
-        }
-
-        if (!isset($donnees['statut']) || !in_array($donnees['statut'], ['confirmee', 'annulee', 'terminee'], true)) {
-            return 'Le statut de la réservation est invalide.';
-        }
-
-        $clientExiste = false;
-        foreach (ReservationModel::obtenirClients() as $client) {
-            if ((int) $client['id'] === (int) $donnees['client_id']) {
-                $clientExiste = true;
-                break;
-            }
-        }
-        if (!$clientExiste) {
-            return 'Le client indiqué est introuvable.';
-        }
-
-        $chambre = null;
-        foreach (ReservationModel::obtenirChambres() as $chambreDisponible) {
-            if ((int) $chambreDisponible['id'] === (int) $donnees['chambre_id']) {
-                $chambre = $chambreDisponible;
-                break;
-            }
-        }
-        if ($chambre === null || $chambre['statut'] === 'maintenance') {
-            return 'La chambre indiquée est introuvable ou indisponible.';
-        }
-
-        if (
-            $donnees['statut'] === 'confirmee'
-            && !ReservationModel::chambreDisponible(
-                (int) $donnees['chambre_id'],
-                $donnees['date_arrivee'],
-                $donnees['date_depart'],
-                $reservationId
-            )
-        ) {
-            return 'La chambre est déjà réservée pendant cette période.';
-        }
-
-        return null;
-    }
-
+    
 }

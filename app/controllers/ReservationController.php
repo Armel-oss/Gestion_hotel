@@ -137,7 +137,7 @@ class ReservationController
         $donnees = $this->recupererDonnees();
         $donnees['client_id'] = (int) $client['id'];
         $donnees['statut'] = 'confirmee';
-        $erreurs = $this->validerDonnees($donnees);
+        $erreurs = ReservationModel::valider($donnees);
 
         if (!empty($erreurs)) {
             $this->afficherFormulaireClient($client, $donnees, $erreurs);
@@ -198,7 +198,7 @@ class ReservationController
                 return;
             }
         }
-        $erreurs = $this->validerDonnees($donnees, (int) $id);
+        $erreurs = ReservationModel::valider($donnees, (int) $id);
 
         if (!empty($erreurs)) {
             Flight::render('reservations/formulaire', [
@@ -229,7 +229,7 @@ class ReservationController
     public function enregistrer()
     {
         $donnees = $this->recupererDonnees();
-        $erreurs = $this->validerDonnees($donnees);
+        $erreurs =ReservationModel::valider($donnees);
 
         if (!empty($erreurs)) {
             Flight::render('reservations/formulaire', [

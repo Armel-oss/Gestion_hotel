@@ -6,6 +6,7 @@ use app\controllers\ChambreController;
 use app\controllers\ClientController;
 use app\controllers\DashboardController;
 use app\controllers\ReservationController;
+use app\controllers\AuditController;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
@@ -47,6 +48,11 @@ $router->group('/', function (Router $router) use ($app, $autoriserRoles) {
 		$router->post('/mot-de-passe', [AuthController::class, 'changePassword']);
 		$router->get('/change-profil', [AuthController::class, 'showChangeProfile']);
 		$router->post('/change-profil', [AuthController::class, 'updateProfile']);
+		$router->get('/mot-de-passe-oublie',[AuthController::class, 'showForgotPassword']);
+		$router->post('/mot-de-passe-oublie',[AuthController::class, 'sendResetLink']);
+		$router->get('/reinitialiser-mot-de-passe',[AuthController::class, 'showResetPassword']);
+		$router->post('/reinitialiser-mot-de-passe',[AuthController::class, 'resetPassword']);
+
 	});
 
 	$router->get('/profil', [AuthController::class, 'showProfile']);
@@ -66,6 +72,10 @@ $router->group('/', function (Router $router) use ($app, $autoriserRoles) {
 			$router->get('/@id/modifier', [ChambreController::class, 'formulaireModification']);
 			$router->post('/@id/modifier', [ChambreController::class, 'modifier']);
 			$router->post('/@id/supprimer', [ChambreController::class, 'supprimerLogiqueChambre']);
+			$router->post('/@id/supprimer-definitivement',[ChambreController::class, 'supprimerDefinitivementChambre']);
+			$router->get('/supprimees',[ChambreController::class, 'listeChambresSupprimees']);
+			$router->post('/@id:[0-9]+/restaurer', [ChambreController::class, 'restaurerChambre']);
+			$router->get('/journal', [AuditController::class, 'index']);
 		}, [$autoriserRoles(['admin'])]);
 
 		$router->group('', function (Router $router) {
@@ -117,6 +127,7 @@ $router->group('/', function (Router $router) use ($app, $autoriserRoles) {
 
 	$router->group('/admin', function (Router $router) {
 		$router->get('/dashboard', [DashboardController::class, 'index']);
+		$router->get('/journal', [AuditController::class, 'index']);
 	}, [$autoriserRoles(['admin'])]);
 
 	$router->group('/receptionniste', function (Router $router) {

@@ -72,9 +72,12 @@ class ReservationController
 
         $paiements = ReservationModel::obtenirPaiements((int) $id);
 
+        $historiqueStatuts = ReservationModel::obtenirHistoriqueStatuts((int) $id);
+
         Flight::render('reservations/detail', [
             'reservation' => $reservation,
             'paiements' => $paiements,
+            'historiqueStatuts' => $historiqueStatuts,
             'clientReservation' => false,
         ]);
     }
@@ -82,11 +85,13 @@ class ReservationController
     public function detailClient($id)
     {
         $client = $this->obtenirClientConnecte();
+
         if ($client === null) {
             return;
         }
 
         $reservation = ReservationModel::obtenirParId((int) $id, (int) $client['id']);
+
         if ($reservation === null) {
             Flight::halt(404, 'Réservation introuvable');
             return;
@@ -95,6 +100,7 @@ class ReservationController
         Flight::render('reservations/detail', [
             'reservation' => $reservation,
             'paiements' => ReservationModel::obtenirPaiements((int) $id),
+            'historiqueStatuts' => ReservationModel::obtenirHistoriqueStatuts((int) $id),
             'clientReservation' => true,
         ]);
     }
@@ -173,6 +179,25 @@ class ReservationController
         }
 
         $donnees = $this->recupererDonnees();
+        if ($reservation['statut'] !== $donnees['statut']) {
+            if (
+                !$this->transitionStatutAutorisee(
+                    $reservation['statut'],
+                    $donnees['statut']
+                )
+            ) {
+                Flight::render('reservations/formulaire', [
+                    'reservation' => $donnees,
+                    'clients' => ReservationModel::obtenirClients(),
+                    'chambres' => ReservationModel::obtenirChambres(),
+                    'erreurs' => [
+                        "Vous n'êtes pas autorisé à effectuer ce changement de statut."
+                    ],
+                    'action' => '/reservations/' . (int) $id . '/modifier'
+                ]);
+                return;
+            }
+        }
         $erreurs = $this->validerDonnees($donnees, (int) $id);
 
         if (!empty($erreurs)) {
@@ -390,4 +415,25 @@ class ReservationController
         Flight::redirect('/reservations');
     }
 
+    private function transitionStatutAutorisee(string $ancienStatut, string $nouveauStatut): bool
+    {
+        $role = $_SESSION['utilisateur']['role'] ?? null;
+
+        if ($role !== 'admin' && $role !== 'receptionniste') {
+            return false;
+        }
+
+        $transitions = [
+            'en_attente' => ['confirmee', 'annulee'],
+            'confirmee' => ['annulee', 'terminee'],
+            'annulee' => [],
+            'terminee' => []
+        ];
+
+        if (!isset($transitions[$ancienStatut])) {
+            return false;
+        }
+
+        return in_array($nouveauStatut, $transitions[$ancienStatut], true);
+    }
 }

@@ -10,6 +10,8 @@ require(__DIR__ . $ds . '..' . $ds . '..' . $ds . 'vendor' . $ds . 'autoload.php
 if(file_exists(__DIR__. $ds . 'config.php') === false) {
 	Flight::halt(500, 'Config file not found. Please create a config.php file in the app/config directory to get started.');
 }
+$racineProjet = dirname(__DIR__, 2);
+\Dotenv\Dotenv::createImmutable($racineProjet)->safeLoad();
 
 // It is better practice to not use static methods for everything. It makes your
 // app much more difficult to unit test easily.
@@ -22,6 +24,9 @@ $app = Flight::app();
  * will be returned by the require statement where you can assign it to a var.
  */
 $config = require('config.php');
+
+$app->set('app_url', $config['app_url']);
+$app->set('mail_config', $config['mail']);
 
 /*
  * Load the services file.

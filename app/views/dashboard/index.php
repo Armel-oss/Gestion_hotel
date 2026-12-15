@@ -269,6 +269,7 @@ if ($totalChambres > 0) {
         <li>
             <a href="/chambres">Voir les chambres</a>
         </li>
+
     </ul>
 
     <?php include __DIR__ . '/../partials/footer.php'; ?>

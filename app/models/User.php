@@ -263,7 +263,7 @@ class User
             ':role_id' => $role['id'],
             ':id' => $id
         ]);
-
+        
         return [
             'ancien_role' => $ancienRole,
             'nouveau_role' => $nouveauRole

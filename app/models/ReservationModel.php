@@ -373,6 +373,114 @@ class ReservationModel
             ':id' => $id
         ]);
     }
+
+    public static function valider(array $data, ?int $reservationId = null): array
+    {
+        $erreurs = [];
+
+        // Vérifier le client
+        if (empty($data['client_id'])) {
+            $erreurs['client_id'] = 'Client obligatoire';
+        } else {
+            $clientExiste = false;
+
+            foreach (self::obtenirClients() as $client) {
+                if ((int) $client['id'] === (int) $data['client_id']) {
+                    $clientExiste = true;
+                    break;
+                }
+            }
+
+            if (!$clientExiste) {
+                $erreurs['client_id'] = 'Client introuvable';
+            }
+        }
+
+        // Vérifier la chambre
+        $chambreExiste = false;
+
+        if (!empty($data['chambre_id'])) {
+            foreach (self::obtenirChambres() as $chambre) {
+                if ((int) $chambre['id'] === (int) $data['chambre_id']) {
+                    $chambreExiste = true;
+
+                    if ($chambre['statut'] === 'maintenance') {
+                        $erreurs['chambre_id'] = 'Chambre en maintenance';
+                    }
+
+                    break;
+                }
+            }
+        }
+
+        if (empty($data['chambre_id'])) {
+            $erreurs['chambre_id'] = 'Chambre obligatoire';
+        } elseif (!$chambreExiste) {
+            $erreurs['chambre_id'] = 'Chambre introuvable';
+        }
+
+        // Vérifier les dates
+        $datesValides = true;
+
+        foreach (['date_arrivee', 'date_depart'] as $champ) {
+            $date = $data[$champ] ?? '';
+
+            if (!is_string($date) || $date === '') {
+                $erreurs[$champ] = 'Date obligatoire';
+                $datesValides = false;
+                continue;
+            }
+
+            $dateValide = \DateTime::createFromFormat('!Y-m-d', $date);
+
+            if (
+                $dateValide === false
+                || $dateValide->format('Y-m-d') !== $date
+            ) {
+                $erreurs[$champ] = 'Format attendu : AAAA-MM-JJ';
+                $datesValides = false;
+            }
+        }
+
+        // Vérifier l'ordre des dates
+        if ($datesValides) {
+            $arrivee = \DateTime::createFromFormat('!Y-m-d', $data['date_arrivee']);
+            $depart = \DateTime::createFromFormat('!Y-m-d', $data['date_depart']);
+
+            if ($depart <= $arrivee) {
+                $erreurs['date_depart'] = 'Doit être apres la date d’arrive';
+                $datesValides = false;
+            }
+        }
+
+        // Vérifier le statut
+        $statutsAutorises = ['confirmee', 'annulee', 'terminee'];
+        $statut = $data['statut'] ?? '';
+
+        if (!in_array($statut, $statutsAutorises, true)) {
+            $erreurs['statut'] = 'Statut invalide';
+        }
+
+        // Vérifier la disponibilité
+        if (
+            $chambreExiste
+            && $datesValides
+            && $statut === 'confirmee'
+        ) {
+            if (
+                !self::chambreDisponible(
+                    (int) $data['chambre_id'],
+                    $data['date_arrivee'],
+                    $data['date_depart'],
+                    $reservationId
+                )
+            ) {
+                $erreurs['chambre_id'] = 'Chambre deja reserve pendant cette periode';
+            }
+        }
+
+        return $erreurs;
+    }
     public static function enregistrerHistoriqueStatut(
         int $reservationId,
         ?string $ancienStatut,

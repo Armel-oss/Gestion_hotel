@@ -6,6 +6,16 @@ use Flight;
 
 class ReservationModel
 {
+    public static function listeApi(): array
+    {
+        return Flight::db()->fetchAll(
+            "SELECT id, client_id, chambre_id, date_arrivee, date_depart, statut
+             FROM reservations
+             WHERE supprime_le IS NULL
+             ORDER BY id ASC"
+        );
+    }
+
     // Récupérer les réservations actives selon les filtres
     public static function obtenirToutes($filtres, ?int $clientId = null)
     {

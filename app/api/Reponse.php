@@ -1,13 +1,23 @@
 <?php
-class Reponse
+
+namespace app\api;
+
+use Flight;
+
+final class Reponse
 {
-    public static function ok($data, int $code = 200): void
+    public static function ok($donnees, int $statut = 200): void
     {
-        Flight::json($data, $code);
+        Flight::json($donnees, $statut);
     }
 
-    public static function erreur(string $message, int $code): void
+    public static function succes($donnees, int $statut = 200): void
     {
-        Flight::json(['erreur' => $message], $code);
+        Flight::json($donnees, $statut);
+    }
+
+    public static function erreur(string $message, int $statut): void
+    {
+        Flight::json(['erreur' => $message], $statut);
     }
 }

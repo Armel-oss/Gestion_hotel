@@ -65,8 +65,8 @@ require_once(__DIR__ . $ds . '..' . $ds . 'api' . $ds . 'Reponse.php');
 
 // Gestion des routes inexistantes
 Flight::map('notFound', function () {
-    if (str_starts_with(Flight::request()->url, '/api')) {
-        Reponse::erreur('Route introuvable', 404);
+    if (strpos(Flight::request()->url, '/api') === 0) {
+        \app\api\Reponse::erreur('Route introuvable', 404);
     } else {
         Flight::json(['erreur' => 'Page introuvable'], 404);
     }

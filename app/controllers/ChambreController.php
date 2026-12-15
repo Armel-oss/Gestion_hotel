@@ -8,6 +8,8 @@ use app\models\AuditLogModel;
 
 class ChambreController
 {
+
+    
     // Afficher la liste
     public function liste()
     {

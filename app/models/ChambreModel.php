@@ -312,4 +312,15 @@ class ChambreModel
             ':id' => $id
         ]);
     }
+    // getall chambres
+    public static function listeChambres() {
+        $db = Flight::db();
+        $sql = "
+            SELECT id, numero, prix, statut
+            FROM chambres
+            WHERE supprime_le IS NULL
+            ORDER BY numero ASC
+        ";
+        return $db->fetchAll($sql);
+    }
 }

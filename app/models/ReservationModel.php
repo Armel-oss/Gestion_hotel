@@ -6,14 +6,43 @@ use Flight;
 
 class ReservationModel
 {
-    public static function listeApi(): array
+    public static function liste(): array {
+        return self::listeApi();
+    }
+    public static function listeApi(?string $statut = null, ?int $limite = null, int $decalage = 0): array
     {
-        return Flight::db()->fetchAll(
-            "SELECT id, client_id, chambre_id, date_arrivee, date_depart, statut
-             FROM reservations
-             WHERE supprime_le IS NULL
-             ORDER BY id ASC"
-        );
+        $sql = "SELECT reservations.id, reservations.client_id, reservations.chambre_id,
+                       reservations.date_arrivee, reservations.date_depart, reservations.statut,
+                       chambres.prix
+            FROM reservations
+            INNER JOIN chambres ON reservations.chambre_id = chambres.id
+            WHERE reservations.supprime_le IS NULL";
+        $parametres = [];
+        if ($statut !== null) {
+            $sql .= " AND reservations.statut = :statut";
+            $parametres[':statut'] = $statut;
+        }
+        $sql .= " ORDER BY reservations.id ASC";
+        if ($limite !== null) {
+            $limite = max(1, $limite);
+            $decalage = max(0, $decalage);
+            $sql .= " LIMIT $limite OFFSET $decalage";
+        }
+        return Flight::db()->fetchAll($sql, $parametres);
+    }
+    public static function compter(?string $statut = null): int
+    {
+        $sql = "SELECT COUNT(*) AS total
+                FROM reservations
+                WHERE supprime_le IS NULL";
+        $parametres = [];
+
+        if ($statut !== null) {
+            $sql .= " AND statut = :statut";
+            $parametres[':statut'] = $statut;
+        }
+        $resultat = Flight::db()->fetchAll($sql, $parametres);
+        return (int) $resultat[0]['total'];
     }
 
     // Récupérer les réservations actives selon les filtres
